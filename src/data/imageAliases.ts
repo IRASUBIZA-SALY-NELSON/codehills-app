@@ -5,31 +5,21 @@ import { images, type ImageKey } from './images';
  * Keys without a dedicated photograph fall back to the closest available image.
  */
 export const STORY_IMAGE_ALIASES: Record<string, ImageKey> = {
-  'royal-court': 'kigali',
-  buhanga: 'hills',
-  ruganzu: 'volcanoes',
-  'lake-kivu': 'lakeKivu',
-  inanga: 'festival',
-  nyanza: 'kigali',
-  intore: 'dance',
-  artifact: 'imigongo',
-  weaving: 'basket',
-  safari: 'hills',
-  imigongo: 'imigongo',
+  'royal-court': 'exploreRoyalCourt',
+  buhanga: 'exploreBuhanga',
+  ruganzu: 'exploreRuganzu',
+  'lake-kivu': 'exploreLakeKivu',
+  inanga: 'exploreInanga',
+  nyanza: 'exploreNyanza',
+  intore: 'exploreIntore',
+  artifact: 'exploreArtifact',
+  weaving: 'exploreWeaving',
+  safari: 'exploreSafari',
+  imigongo: 'exploreImigongo',
 };
 
-/** Image keys referenced by data.js that do not have a dedicated local asset. */
-export const MISSING_STORY_IMAGE_ASSETS = [
-  'royal-court',
-  'buhanga',
-  'ruganzu',
-  'inanga',
-  'nyanza',
-  'intore',
-  'artifact',
-  'weaving',
-  'safari',
-] as const;
+/** All logical explore keys now have dedicated local assets. */
+export const MISSING_STORY_IMAGE_ASSETS = [] as const;
 
 export function resolveImageKey(key: string | undefined | null): ImageKey {
   if (key && key in images) return key as ImageKey;
