@@ -15,6 +15,7 @@ export function Chip({ label, selected = false, onPress }: ChipProps) {
       onPress={onPress}
       accessibilityRole="button"
       accessibilityState={{ selected }}
+      hitSlop={{ top: 4, bottom: 4 }}
       style={[styles.chip, selected && styles.selected]}
     >
       <AppText variant="caption" color={selected ? colors.cream : colors.chocolate} style={styles.text}>

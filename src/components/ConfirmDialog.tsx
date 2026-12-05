@@ -41,7 +41,7 @@ export function ConfirmDialog({
       statusBarTranslucent
     >
       <Pressable style={styles.backdrop} onPress={onCancel} accessibilityRole="none">
-        <Pressable style={styles.card} onPress={() => {}}>
+        <Pressable style={styles.card} onPress={() => {}} accessible={false}>
           {icon && (
             <View style={styles.iconWrap}>
               <Ionicons name={icon} size={26} color={colors.cream} />

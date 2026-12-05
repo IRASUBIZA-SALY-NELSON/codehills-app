@@ -186,7 +186,7 @@ export default function HomeScreen() {
             accessibilityLabel="Search places, stories and products"
           />
           {query.length > 0 && (
-            <Pressable onPress={() => setQuery('')} hitSlop={10} accessibilityLabel="Clear search">
+            <Pressable onPress={() => setQuery('')} hitSlop={10} accessibilityRole="button" accessibilityLabel="Clear search">
               <Ionicons name="close-circle" size={18} color={colors.muted} />
             </Pressable>
           )}
