@@ -15,6 +15,8 @@ import { colors, radius } from '../theme';
 import { useRootNav } from '../hooks/useRootNav';
 import { useEvents } from '../hooks/useResource';
 import { googleCalendarUrl } from '../utils/eventDates';
+import { videosForEvent } from '../data/videos';
+import { VideoCard } from '../components/VideoCard';
 import type { RootStackParamList } from '../navigation/types';
 import type { EventItem } from '../types';
 
@@ -120,6 +122,17 @@ export default function EventDetailsScreen() {
               <AppText variant="small" color={colors.muted}>
                 {e.opportunities}
               </AppText>
+            </View>
+          ) : null}
+
+          {videosForEvent(e.id).length > 0 ? (
+            <View style={{ marginTop: 18 }}>
+              <AppText variant="subheading" style={{ marginBottom: 10 }}>
+                Watch
+              </AppText>
+              {videosForEvent(e.id).map((v) => (
+                <VideoCard key={v.id} video={v} />
+              ))}
             </View>
           ) : null}
 
