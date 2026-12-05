@@ -20,10 +20,9 @@ import { hasErrors, validatePositiveNumber, validateRequired } from '../utils/va
 import {
   generateBusinessModel,
   generateBusinessPlan,
-  isGeminiConfigured,
   type BusinessModelCanvas,
   type BusinessPlan,
-} from '../services/gemini';
+} from '../services/businessAi';
 import type { RootStackParamList } from '../navigation/types';
 
 /* -------------------------------------------------------------------------- */
@@ -486,9 +485,8 @@ function PlanView({
       )}
 
       <AppText variant="caption" color={colors.muted} style={{ marginTop: 6, marginBottom: 12 }}>
-        {isGeminiConfigured()
-          ? 'Created by Gemini. Amounts are rough estimates — check prices in your local market before spending.'
-          : 'Demo plan — add EXPO_PUBLIC_GEMINI_API_KEY to .env for a personalised AI-generated plan.'}
+        AI-generated suggestions. Amounts are rough estimates — check prices in your local market, and confirm
+        registration and tax requirements with RDB and RRA before you act.
       </AppText>
       <Button title="Regenerate plan" icon="refresh" variant="secondary" onPress={onRegenerate} />
     </View>
@@ -540,9 +538,7 @@ function ModelView({ model, onRegenerate }: { model: BusinessModelCanvas; onRege
       ))}
 
       <AppText variant="caption" color={colors.muted} style={{ marginTop: 6, marginBottom: 12 }}>
-        {isGeminiConfigured()
-          ? `Created by Gemini across ${total} points — use it as a starting point and adapt it to your market.`
-          : 'Demo model — add EXPO_PUBLIC_GEMINI_API_KEY to .env for a personalised AI-generated model.'}
+        {`AI-generated suggestions across ${total} points — use them as a starting point and adapt them to your market.`}
       </AppText>
       <Button title="Regenerate model" icon="refresh" variant="secondary" onPress={onRegenerate} />
     </View>

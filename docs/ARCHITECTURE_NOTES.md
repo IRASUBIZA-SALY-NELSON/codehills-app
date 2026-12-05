@@ -23,7 +23,7 @@ A short map of how CodeHills is put together, for whoever works on it next.
   - `orders.ts`: sends pre-order requests (see below).
   - `auth.ts`, `googleAuth.ts`: email/password sign-in and Google sign-in.
   - `rewards.ts`: picks the story a purchase unlocks.
-  - `gemini.ts`: the AI helper used in the business builder.
+  - `businessAi.ts`: the business builder's AI helper. It calls the backend's `/api/ai/*` endpoints; the Gemini key stays on the server.
 - **Local data:** `src/data/` holds bundled images (`images.ts`, `imageAliases.ts`), the product catalogue, stories, the district list and other static content. It is used when no API is configured, and as image fallbacks.
 - **Pure logic and tests:** `src/utils/listFilters.ts` (search, filters and sorting for the shop, stories, events and places). Tests are in `src/utils/__tests__/*.test.mjs`; run them with `npm test` (Node's built-in test runner with type stripping).
 - **Mock mode:** if `EXPO_PUBLIC_API_URL` is unset, `config.useMockData` is true and the app runs entirely from local data. That mode is for development only; release builds get the URL from `eas.json`.
@@ -57,13 +57,12 @@ A short map of how CodeHills is put together, for whoever works on it next.
 - **App (public, bundled into the app):**
   - `EXPO_PUBLIC_API_URL`
   - `EXPO_PUBLIC_GOOGLE_CLIENT_ID_ANDROID`, `EXPO_PUBLIC_GOOGLE_CLIENT_ID_IOS`, `EXPO_PUBLIC_GOOGLE_CLIENT_ID_WEB`
-  - `EXPO_PUBLIC_GEMINI_API_KEY`, `EXPO_PUBLIC_GEMINI_MODEL`
 - **Build:** `GOOGLE_MAPS_ANDROID_API_KEY`
 - **Backend:**
   - Database: `DATABASE_URL`, `DIRECT_URL`
   - Auth: `JWT_ACCESS_SECRET`, `JWT_ACCESS_EXPIRES_IN`, `REFRESH_TOKEN_TTL_DAYS`, `REFRESH_TOKEN_TTL_DAYS_REMEMBER`, `GOOGLE_CLIENT_ID`
   - Storage: `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_BUCKET_PREFIX`, `MAX_UPLOAD_MB`
-  - AI: `GEMINI_API_KEY`, `GEMINI_MODEL` (used by `POST /api/business-plans/regen`)
+  - AI: `GEMINI_API_KEY`, `GEMINI_MODEL` (used by `/api/ai/*` and `POST /api/business-plans/regen`)
   - Payments (not active yet): `MTN_MOMO_API_KEY`, `AIRTEL_MONEY_API_KEY`, `CARD_PROVIDER_SECRET`, `PAYMENT_WEBHOOK_SECRET`
   - Support: `SUPPORT_EMAIL`
   - Email: `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM`, `ORDER_ADMIN_EMAIL`
@@ -73,5 +72,5 @@ The full list, with comments, is in `umucocore-backend/backend/.env.example`.
 
 ## Known gaps
 
-- **Gemini key in the app:** `EXPO_PUBLIC_GEMINI_API_KEY` is compiled into the app bundle, where anyone can extract it. The backend already calls Gemini server-side (`/api/business-plans/regen`), so the app's direct calls in `src/services/gemini.ts` should go through the backend instead. See `docs/QA_REPORT.md`.
+- **AI:** the app no longer calls Gemini directly. `/api/ai/*` requires sign-in and is limited to 30 requests per user per hour. If `GEMINI_API_KEY` is not set on the server, the endpoints return 503 and the app says the assistant is unavailable.
 - **iOS bundle id:** `app.json` still has the placeholder `com.example.codehills`.

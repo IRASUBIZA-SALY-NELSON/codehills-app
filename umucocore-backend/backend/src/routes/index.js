@@ -17,6 +17,7 @@ import businessRoutes        from '../modules/businesses/businesses.routes.js';
 import businessProductRoutes from '../modules/business-products/business-products.routes.js';
 import businessOrderRoutes   from '../modules/business-orders/business-orders.routes.js';
 import businessPlanRoutes    from '../modules/business-plans/business-plans.routes.js';
+import aiRoutes              from '../modules/ai/ai.routes.js';
 import learningRoutes        from '../modules/learning/learning.routes.js';
 import adminRoutes           from '../modules/admin/admin.routes.js';
 
@@ -52,6 +53,7 @@ router.use('/business',          businessRoutes);
 router.use('/business/products', businessProductRoutes);
 router.use('/business/orders',   businessOrderRoutes);
 router.use('/business/plan',     businessPlanRoutes);
+router.use('/ai',                aiRoutes);
 
 // Learning
 router.use('/learning',          learningRoutes);
