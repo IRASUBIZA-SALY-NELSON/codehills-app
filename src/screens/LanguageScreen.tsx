@@ -15,7 +15,7 @@ const LANGUAGES: { code: LanguageCode; name: string }[] = [
   { code: 'fr', name: 'Français' },
 ];
 
-/** Stores the preferred language. Translations are not implemented yet. */
+/** Stores the preferred language. The app text is English only until reviewed translations are added. */
 export default function LanguageScreen() {
   const { data, setLanguage } = useApp();
   const toast = useToast();
@@ -24,6 +24,13 @@ export default function LanguageScreen() {
     <Screen padBottom>
       <ScreenHeader title="Language" showBack />
       <View style={styles.pad}>
+        <View style={styles.note}>
+          <Ionicons name="information-circle-outline" size={20} color={colors.caramel} />
+          <AppText variant="small" style={{ flex: 1, marginLeft: 10 }}>
+            CodeHills is in English for now. Kinyarwanda and French are being prepared; choose one and we will switch
+            when it is ready.
+          </AppText>
+        </View>
         {LANGUAGES.map((l) => {
           const active = data.preferences.language === l.code;
           return (
@@ -31,7 +38,7 @@ export default function LanguageScreen() {
               key={l.code}
               onPress={() => {
                 setLanguage(l.code);
-                toast(`${l.name} saved as your preference`);
+                toast(l.code === 'en' ? 'English selected' : `${l.name} saved. We will switch when it is ready.`);
               }}
               accessibilityRole="radio"
               accessibilityState={{ selected: active }}
@@ -53,4 +60,5 @@ const styles = StyleSheet.create({
   pad: { paddingHorizontal: 20 },
   row: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.white, borderRadius: radius.md, padding: 16, marginBottom: 10, borderWidth: 1.5, borderColor: 'transparent' },
   active: { borderColor: colors.caramel },
+  note: { flexDirection: 'row', alignItems: 'flex-start', backgroundColor: colors.sandstone, borderRadius: radius.md, padding: 12, marginBottom: 14 },
 });
