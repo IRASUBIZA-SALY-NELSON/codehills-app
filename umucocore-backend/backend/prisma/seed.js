@@ -190,26 +190,26 @@ const events = [
 
 // ─── Artisans ─────────────────────────────────────────────────
 const artisans = [
-  { id: 'artisan-1', name: 'Sample Artisan Cooperative', location: 'Rwanda (demo)' },
-  { id: 'artisan-2', name: 'Sample Coffee Growers', location: 'Rwanda (demo)' },
-  { id: 'artisan-3', name: 'Sample Weavers Group', location: 'Rwanda (demo)' },
-  { id: 'artisan-4', name: 'Sample Beekeepers', location: 'Rwanda (demo)' },
-  { id: 'artisan-5', name: 'Sample Tea Growers', location: 'Rwanda (demo)' },
-  { id: 'artisan-6', name: 'Sample Textile Workshop', location: 'Rwanda (demo)' },
-  { id: 'artisan-7', name: 'Sample Beadwork Group', location: 'Rwanda (demo)' },
-  { id: 'artisan-8', name: 'Sample Woodcraft Studio', location: 'Rwanda (demo)' },
+  { id: 'artisan-1', name: 'CodeHills', location: 'Rwanda' },
+  { id: 'artisan-2', name: 'CodeHills', location: 'Rwanda' },
+  { id: 'artisan-3', name: 'CodeHills', location: 'Rwanda' },
+  { id: 'artisan-4', name: 'CodeHills', location: 'Rwanda' },
+  { id: 'artisan-5', name: 'CodeHills', location: 'Rwanda' },
+  { id: 'artisan-6', name: 'CodeHills', location: 'Rwanda' },
+  { id: 'artisan-7', name: 'CodeHills', location: 'Rwanda' },
+  { id: 'artisan-8', name: 'CodeHills', location: 'Rwanda' },
 ];
 
 // ─── Products ─────────────────────────────────────────────────
 const products = [
-  { id: 'p-imigongo', name: 'Imigongo Art', slug: 'imigongo-art', shortDescription: 'A hand-made geometric wall piece in the Imigongo style.', description: 'A hand-made geometric wall piece in the Imigongo style.', category: 'Art', categoryId: 'art', priceRwf: 15000, craftsmanship: 'Each piece is shaped and painted by hand.', tags: ['Handmade', 'Local'], imageKey: 'imigongo', gallery: [], artisanId: 'artisan-1', sellerName: 'Sample Artisan Cooperative', isActive: true, rewardStoryId: 'card-1', isDemo: true },
-  { id: 'p-coffee', name: 'Rwandan Coffee', slug: 'rwandan-coffee', shortDescription: 'Whole-bean coffee from Rwandan hills, roasted in small batches.', description: 'Whole-bean coffee from Rwandan hills, roasted in small batches.', category: 'FoodAndDrinks', categoryId: 'food-drinks', priceRwf: 8000, craftsmanship: 'Grown, washed and dried by local producers.', tags: ['Local', 'Small batch'], imageKey: 'coffee', gallery: [], artisanId: 'artisan-2', sellerName: 'Sample Coffee Growers', isActive: true, rewardStoryId: 'card-2', isDemo: true },
-  { id: 'p-basket', name: 'Traditional Basket', slug: 'traditional-basket', shortDescription: 'Handwoven by local artisans.', description: 'Handwoven by local artisans, this basket represents our heritage and craftsmanship.', category: 'Handicrafts', categoryId: 'handicrafts', priceRwf: 12000, craftsmanship: 'Coiled and woven by hand over several days.', tags: ['Handmade', 'Local', 'Woven'], imageKey: 'basket', gallery: [], artisanId: 'artisan-3', sellerName: 'Sample Weavers Group', isActive: true, rewardStoryId: 'card-3', isDemo: true },
-  { id: 'p-honey', name: 'Tea Hills Honey', slug: 'tea-hills-honey', shortDescription: 'Natural honey from a small local producer.', description: 'Natural honey from a small local producer.', category: 'FoodAndDrinks', categoryId: 'food-drinks', priceRwf: 10000, craftsmanship: 'Collected in small quantities by local beekeepers.', tags: ['Local', 'Natural'], imageKey: 'honey', gallery: [], artisanId: 'artisan-4', sellerName: 'Sample Beekeepers', isActive: true, rewardStoryId: 'card-1', isDemo: true },
-  { id: 'p-tea', name: 'Highland Tea', slug: 'highland-tea', shortDescription: 'Loose-leaf tea from the hills.', description: 'Loose-leaf tea from the hills.', category: 'FoodAndDrinks', categoryId: 'food-drinks', priceRwf: 6000, craftsmanship: 'Leaves are picked by hand and dried locally.', tags: ['Local', 'Loose leaf'], imageKey: 'tea', gallery: [], artisanId: 'artisan-5', sellerName: 'Sample Tea Growers', isActive: true, rewardStoryId: 'card-2', isDemo: true },
-  { id: 'shop-tshirt', name: 'Traditional T-Shirt', slug: 'traditional-tshirt', shortDescription: 'Printed with patterns inspired by Rwandan heritage.', description: 'Comfort · Culture · Style. Printed with patterns inspired by Rwandan heritage.', category: 'Handicrafts', categoryId: 'handicrafts', priceRwf: 25000, craftsmanship: 'Cut and printed in small runs.', tags: ['Comfort', 'Culture', 'Style'], imageKey: 'tshirt', gallery: [], artisanId: 'artisan-6', sellerName: 'Sample Textile Workshop', isActive: true, rewardStoryId: 'card-3', isDemo: true },
-  { id: 'shop-bracelet', name: 'Handcrafted Bracelet', slug: 'handcrafted-bracelet', shortDescription: 'A one-off piece made by hand.', description: 'Natural materials · Unique Design. A one-off piece made by hand.', category: 'Handicrafts', categoryId: 'handicrafts', priceRwf: 12000, craftsmanship: 'Beads and fibres are strung by hand.', tags: ['Natural materials', 'Unique design'], imageKey: 'bracelet', gallery: [], artisanId: 'artisan-7', sellerName: 'Sample Beadwork Group', isActive: true, rewardStoryId: 'card-1', isDemo: true },
-  { id: 'shop-pen', name: 'Cultural Pen', slug: 'cultural-pen', shortDescription: 'A carved pen decorated with traditional motifs.', description: 'Elegant · Durable · Inspired. A carved pen decorated with traditional motifs.', category: 'Handicrafts', categoryId: 'handicrafts', priceRwf: 8000, craftsmanship: 'Carved and finished by hand from local wood.', tags: ['Elegant', 'Durable', 'Inspired'], imageKey: 'pen', gallery: [], artisanId: 'artisan-8', sellerName: 'Sample Woodcraft Studio', isActive: true, rewardStoryId: 'card-2', isDemo: true },
+  { id: 'p-imigongo', name: 'Imigongo Art', slug: 'imigongo-art', shortDescription: 'A hand-made geometric wall piece in the Imigongo style.', description: 'A hand-made geometric wall piece in the Imigongo style.', category: 'Art', categoryId: 'art', priceRwf: 15000, craftsmanship: 'Each piece is shaped and painted by hand.', tags: ['Handmade', 'Local'], imageKey: 'imigongo', gallery: [], artisanId: 'artisan-1', sellerName: 'CodeHills', isActive: true, rewardStoryId: 'card-1', isDemo: false },
+  { id: 'p-coffee', name: 'Rwandan Coffee', slug: 'rwandan-coffee', shortDescription: 'Whole-bean coffee from Rwandan hills, roasted in small batches.', description: 'Whole-bean coffee from Rwandan hills, roasted in small batches.', category: 'FoodAndDrinks', categoryId: 'food-drinks', priceRwf: 8000, craftsmanship: 'Grown, washed and dried by local producers.', tags: ['Local', 'Small batch'], imageKey: 'coffee', gallery: [], artisanId: 'artisan-2', sellerName: 'CodeHills', isActive: true, rewardStoryId: 'card-2', isDemo: false },
+  { id: 'p-basket', name: 'Traditional Basket', slug: 'traditional-basket', shortDescription: 'Handwoven by local artisans.', description: 'Handwoven by local artisans, this basket represents our heritage and craftsmanship.', category: 'Handicrafts', categoryId: 'handicrafts', priceRwf: 12000, craftsmanship: 'Coiled and woven by hand over several days.', tags: ['Handmade', 'Local', 'Woven'], imageKey: 'basket', gallery: [], artisanId: 'artisan-3', sellerName: 'CodeHills', isActive: true, rewardStoryId: 'card-3', isDemo: false },
+  { id: 'p-honey', name: 'Tea Hills Honey', slug: 'tea-hills-honey', shortDescription: 'Natural honey from a small local producer.', description: 'Natural honey from a small local producer.', category: 'FoodAndDrinks', categoryId: 'food-drinks', priceRwf: 10000, craftsmanship: 'Collected in small quantities by local beekeepers.', tags: ['Local', 'Natural'], imageKey: 'honey', gallery: [], artisanId: 'artisan-4', sellerName: 'CodeHills', isActive: true, rewardStoryId: 'card-1', isDemo: false },
+  { id: 'p-tea', name: 'Highland Tea', slug: 'highland-tea', shortDescription: 'Loose-leaf tea from the hills.', description: 'Loose-leaf tea from the hills.', category: 'FoodAndDrinks', categoryId: 'food-drinks', priceRwf: 6000, craftsmanship: 'Leaves are picked by hand and dried locally.', tags: ['Local', 'Loose leaf'], imageKey: 'tea', gallery: [], artisanId: 'artisan-5', sellerName: 'CodeHills', isActive: true, rewardStoryId: 'card-2', isDemo: false },
+  { id: 'shop-tshirt', name: 'Traditional T-Shirt', slug: 'traditional-tshirt', shortDescription: 'Printed with patterns inspired by Rwandan heritage.', description: 'Comfort · Culture · Style. Printed with patterns inspired by Rwandan heritage.', category: 'Handicrafts', categoryId: 'handicrafts', priceRwf: 25000, craftsmanship: 'Cut and printed in small runs.', tags: ['Comfort', 'Culture', 'Style'], imageKey: 'tshirt', gallery: [], artisanId: 'artisan-6', sellerName: 'CodeHills', isActive: true, rewardStoryId: 'card-3', isDemo: false },
+  { id: 'shop-bracelet', name: 'Handcrafted Bracelet', slug: 'handcrafted-bracelet', shortDescription: 'A one-off piece made by hand.', description: 'Natural materials · Unique Design. A one-off piece made by hand.', category: 'Handicrafts', categoryId: 'handicrafts', priceRwf: 12000, craftsmanship: 'Beads and fibres are strung by hand.', tags: ['Natural materials', 'Unique design'], imageKey: 'bracelet', gallery: [], artisanId: 'artisan-7', sellerName: 'CodeHills', isActive: true, rewardStoryId: 'card-1', isDemo: false },
+  { id: 'shop-pen', name: 'Cultural Pen', slug: 'cultural-pen', shortDescription: 'A carved pen decorated with traditional motifs.', description: 'Elegant · Durable · Inspired. A carved pen decorated with traditional motifs.', category: 'Handicrafts', categoryId: 'handicrafts', priceRwf: 8000, craftsmanship: 'Carved and finished by hand from local wood.', tags: ['Elegant', 'Durable', 'Inspired'], imageKey: 'pen', gallery: [], artisanId: 'artisan-8', sellerName: 'CodeHills', isActive: true, rewardStoryId: 'card-2', isDemo: false },
 ];
 
 // ─── Learning resources ───────────────────────────────────────
@@ -221,10 +221,15 @@ const learningResources = [
 
 // ─── Admin dashboard account ───────────────────────────────────
 // Override with ADMIN_EMAIL / ADMIN_PASSWORD before running the seed.
-const ADMIN_EMAIL = process.env.ADMIN_EMAIL || 'oop@gmail.co';
-const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || 'oop';
+// Without both variables no admin is created: never fall back to a default password.
+const ADMIN_EMAIL = process.env.ADMIN_EMAIL;
+const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD;
 
 async function seedAdmin() {
+  if (!ADMIN_EMAIL || !ADMIN_PASSWORD || ADMIN_PASSWORD.length < 12) {
+    console.log('  - admin account skipped (set ADMIN_EMAIL and ADMIN_PASSWORD, 12+ characters)');
+    return;
+  }
   const passwordHash = await bcrypt.hash(ADMIN_PASSWORD, 12);
   await prisma.user.upsert({
     where: { contact: ADMIN_EMAIL },
@@ -284,7 +289,6 @@ async function main() {
 
   // Admin account for the web dashboard
   await seedAdmin();
-  console.log(`  ✓ admin account (${ADMIN_EMAIL})`);
 
   console.log('Seed complete.');
 }
