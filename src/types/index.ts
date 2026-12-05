@@ -54,16 +54,35 @@ export interface Product {
 
 export type DestinationCategory = 'Nature' | 'Lakes' | 'Culture' | 'City';
 
+/** Attribution for a licensed photo (e.g. Wikimedia Commons). */
+export interface ImageCredit {
+  author: string;
+  license: string;
+  licenseUrl?: string;
+  /** Page where the licence can be checked. */
+  sourceUrl: string;
+}
+
 export interface Destination {
   id: string;
   name: string;
+  /** Kinyarwanda name, when a published source gives one. */
+  nameRw?: string | null;
   category: DestinationCategory;
   summary: string;
   description: string;
   latitude: number;
   longitude: number;
+  district?: string | null;
+  province?: string | null;
+  howToGetThere?: string | null;
+  bestTime?: string | null;
+  officialUrl?: string | null;
+  /** URLs the facts on this page come from. */
+  sources?: string[];
   image: ImageKey;
   imageUrl?: string;
+  imageCredit?: ImageCredit | null;
   isDemo: boolean;
 }
 

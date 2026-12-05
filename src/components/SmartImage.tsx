@@ -19,21 +19,25 @@ interface Props {
  * instead of a blank hole. Children render on top (overlays, buttons, titles).
  */
 export function SmartImage({ imageKey, uri, style, contentFit = 'cover', children }: Props) {
-  const [failed, setFailed] = useState(false);
-  const source = uri ? { uri } : imageKey ? images[imageKey] : undefined;
-  const showImage = source !== undefined && !failed;
+  // 0 = remote (if any), 1 = bundled fallback, 2 = placeholder
+  const [stage, setStage] = useState(0);
+  const remote = uri && stage === 0 ? { uri } : undefined;
+  const bundled = imageKey && stage <= 1 ? images[imageKey] : undefined;
+  const source = remote ?? bundled;
+  const showImage = source !== undefined;
 
   return (
     <View style={[styles.base, style]}>
       {showImage ? (
         <Image
+          key={remote ? 'remote' : 'bundled'}
           source={source}
           style={StyleSheet.absoluteFill}
           contentFit={contentFit}
           transition={150}
           onError={() => {
             // If a remote image fails, retry with the bundled one before giving up.
-            setFailed(true);
+            setStage(remote ? 1 : 2);
           }}
         />
       ) : (

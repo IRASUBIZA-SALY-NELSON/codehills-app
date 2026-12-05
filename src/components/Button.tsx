@@ -15,6 +15,8 @@ interface Props {
   loading?: boolean;
   disabled?: boolean;
   style?: StyleProp<ViewStyle>;
+  /** Extra screen-reader hint, e.g. "Opens your maps app". */
+  accessibilityHint?: string;
 }
 
 export function Button({
@@ -26,6 +28,7 @@ export function Button({
   loading = false,
   disabled = false,
   style,
+  accessibilityHint,
 }: Props) {
   const palette = {
     primary: { bg: colors.chocolate, fg: colors.cream, border: colors.chocolate },
@@ -39,6 +42,7 @@ export function Button({
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={title}
+      accessibilityHint={accessibilityHint}
       accessibilityState={{ disabled: inactive }}
       disabled={inactive}
       onPress={onPress}

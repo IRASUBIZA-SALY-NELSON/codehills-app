@@ -4,6 +4,8 @@
 
 import { PrismaClient } from '@prisma/client';
 import bcrypt from 'bcrypt';
+import { readFileSync } from 'node:fs';
+import { imageColumnsFrom } from '../src/utils/credits.js';
 
 const prisma = new PrismaClient();
 
@@ -171,15 +173,30 @@ const stories = [
   },
 ];
 
-// ─── Destinations (derived from explore stories) ──────────────
-const destinations = [
-  { id: 'card-1', name: 'The Royal Palace of Nyanza', category: 'Culture', summary: "Explore Rwanda's royal heritage.", description: "Explore Rwanda's royal heritage through the palace, traditional architecture, ceremonies, and court life. Location: Nyanza.", latitude: -2.358, longitude: 29.546, imageKey: 'nyanza', isDemo: false },
-  { id: 'card-2', name: 'Intore – The Dance of Warriors', category: 'Culture', summary: 'Discover Intore warrior dance.', description: 'Discover Intore, the energetic warrior dance passed down through generations. Location: Nyanza.', latitude: -1.97, longitude: 30.104, imageKey: 'intore', isDemo: false },
-  { id: 'card-3', name: 'Inanga – Heart of Rwandan Music', category: 'Culture', summary: 'Rwandan trough zither tradition.', description: 'The inanga is a trough zither central to Rwandan musical tradition. Location: Nationwide.', latitude: -1.95, longitude: 29.9, imageKey: 'artifact', isDemo: false },
-  { id: 'card-4', name: 'Lake Kivu', category: 'Lakes', summary: 'One of the African Great Lakes.', description: 'Lake Kivu borders Rwanda and the DRC and is one of the African Great Lakes. Location: Western Province.', latitude: -2.05, longitude: 29.1, imageKey: 'lake_kivu', isDemo: false },
-  { id: 'card-5', name: 'Volcanoes National Park', category: 'Nature', summary: 'Home of the mountain gorillas.', description: 'Home of the mountain gorillas in the Virunga range. Location: Northern Province.', latitude: -1.47, longitude: 29.52, imageKey: 'volcanoes', isDemo: false },
-  { id: 'card-6', name: 'Kigali City', category: 'City', summary: 'The capital of Rwanda.', description: 'The clean, modern capital of Rwanda with thriving culture. Location: Kigali.', latitude: -1.944, longitude: 30.061, imageKey: 'kigali', isDemo: false },
-];
+// ─── Destinations (researched places, see prisma/data/places.json) ───
+// Same file as the app's src/data/content/places.json. Coordinates come from
+// Wikipedia / Wikidata / OpenStreetMap; photos from Wikimedia Commons.
+const places = JSON.parse(readFileSync(new URL('./data/places.json', import.meta.url), 'utf8'));
+const destinations = places.map((p) => ({
+  id: p.id,
+  name: p.name,
+  nameRw: p.nameRw,
+  category: p.category,
+  summary: p.summary,
+  description: p.description,
+  latitude: p.latitude,
+  longitude: p.longitude,
+  district: p.district,
+  province: p.province,
+  howToGetThere: p.howToGetThere,
+  bestTime: p.bestTime,
+  officialUrl: p.officialUrl,
+  sources: p.factSources,
+  imageKey: null,
+  ...imageColumnsFrom(p.image),
+  isDemo: false,
+  isPublished: true,
+}));
 
 // ─── Events ───────────────────────────────────────────────────
 const events = [
@@ -261,7 +278,12 @@ async function main() {
   for (const d of destinations) {
     await prisma.destination.upsert({ where: { id: d.id }, update: d, create: d });
   }
-  console.log(`  ✓ ${destinations.length} destinations`);
+  // Hide the old placeholder destinations (card-1 … card-6) that the researched list replaces.
+  const hidden = await prisma.destination.updateMany({
+    where: { id: { startsWith: 'card-' } },
+    data: { isPublished: false },
+  });
+  console.log(`  ✓ ${destinations.length} destinations (${hidden.count} old placeholders unpublished)`);
 
   // Events
   for (const e of events) {
