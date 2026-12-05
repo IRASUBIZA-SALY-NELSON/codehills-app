@@ -1,134 +1,114 @@
-import React, { useMemo, useState } from 'react';
-import { Image, ImageSourcePropType, ImageStyle, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import React, { useCallback, useMemo, useState } from 'react';
+import { FlatList, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AppText } from '../components/AppText';
 import { SmartImage } from '../components/SmartImage';
+import { EmptyState, ErrorState, LoadingState } from '../components/StateViews';
 import { colors } from '../theme';
 import { useRootNav } from '../hooks/useRootNav';
 import { useApp } from '../hooks/AppContext';
 import { useToast } from '../hooks/ToastContext';
+import { useProducts } from '../hooks/useResource';
+import { useDebouncedValue } from '../hooks/useDebouncedValue';
 import { formatRwf } from '../utils/format';
-import { images } from '../data/images';
-import { getProductById } from '../data/products';
+import {
+  DEFAULT_PRODUCT_FILTERS,
+  PRICE_RANGES,
+  activeFilterCount,
+  filterProducts,
+  type PriceRange,
+  type ProductSort,
+} from '../utils/listFilters';
+import type { Product } from '../types';
 
 /**
- * Shop: hero header, three category chips and three featured products
- * (two cards on top, one wide card below). The tiles mirror the matching
- * entries in src/data/products.ts so opening a tile finds the product.
+ * Shop: hero header, category chips, sort and price filters, and a two-column
+ * grid of every product from the catalogue (backend, or bundled data offline).
+ * Filter state lives in this tab screen, so it survives opening a product and
+ * coming back.
  */
-/** Product image sizing: always exactly the available image slot of the card.
- *  Kept out of StyleSheet.create so it stays an ImageStyle (not a View/Text union). */
-const IMG_FILL: ImageStyle = { width: '100%', height: '100%' };
 
 const SIDE = 20;
 const GAP = 12;
 const DARK = '#3B2416';
 const BROWN = '#4A2C1A';
-const CARAMEL = '#B5651D';
-const STAR = '#D9A441';
 const MUTED = '#7A6757';
 const CARD_BORDER = 'rgba(168,117,66,0.18)';
 
-type ShopItem = {
-  id: string;
-  category: 'T-Shirts' | 'Bracelets' | 'Pens';
-  name: string;
-  tags: string;
-  priceRwf: number;
-  rating: number;
-  reviews: number;
-  source: ImageSourcePropType;
+const CATEGORY_ICONS: Record<string, keyof typeof Ionicons.glyphMap> = {
+  All: 'grid-outline',
+  Handicrafts: 'basket-outline',
+  'Food & Drinks': 'cafe-outline',
+  Art: 'color-palette-outline',
 };
 
-const ITEMS: ShopItem[] = [
-  { id: 'shop-tshirt', category: 'T-Shirts', name: 'Traditional T-Shirt', tags: 'Comfort · Culture · Style', priceRwf: 25000, rating: 4.8, reviews: 124, source: images.tshirt },
-  { id: 'shop-bracelet', category: 'Bracelets', name: 'Handcrafted Bracelet', tags: 'Natural Materials · Unique Design', priceRwf: 12000, rating: 4.7, reviews: 98, source: images.bracelet },
-  { id: 'shop-pen', category: 'Pens', name: 'Cultural Pen', tags: 'Elegant · Durable · Inspired', priceRwf: 8000, rating: 4.6, reviews: 76, source: images.pen },
+const SORTS: { id: ProductSort; label: string }[] = [
+  { id: 'featured', label: 'Featured' },
+  { id: 'price-asc', label: 'Price: low to high' },
+  { id: 'price-desc', label: 'Price: high to low' },
+  { id: 'name', label: 'Name: A to Z' },
 ];
 
-const CATEGORIES: { label: ShopItem['category']; icon: keyof typeof Ionicons.glyphMap }[] = [
-  { label: 'T-Shirts', icon: 'shirt-outline' },
-  { label: 'Bracelets', icon: 'ellipse-outline' },
-  { label: 'Pens', icon: 'pencil-outline' },
-];
-
-function Heart({ on, onPress }: { on: boolean; onPress: () => void }) {
-  return (
-    <Pressable
-      onPress={onPress}
-      hitSlop={8}
-      accessibilityRole="button"
-      accessibilityLabel={on ? 'Remove from wishlist' : 'Add to wishlist'}
-      style={styles.heart}
-    >
-      <Ionicons name={on ? 'heart' : 'heart-outline'} size={17} color={on ? '#F0A35E' : '#F7F0E5'} />
-    </Pressable>
-  );
-}
-
-function Rating({ item }: { item: ShopItem }) {
-  return (
-    <View style={styles.rating}>
-      <Ionicons name="star" size={13} color={STAR} />
-      <Text style={styles.ratingText}>
-        {item.rating} ({item.reviews})
-      </Text>
-    </View>
-  );
-}
-
-function AddButton({ onPress, name }: { onPress: () => void; name: string }) {
-  return (
-    <Pressable
-      onPress={onPress}
-      accessibilityRole="button"
-      accessibilityLabel={`Add ${name} to cart`}
-      style={({ pressed }) => [styles.addBtn, pressed && { opacity: 0.88 }]}
-    >
-      <Ionicons name="cart-outline" size={16} color="#F7F0E5" />
-      <Text style={styles.addText}>Add to Cart</Text>
-    </Pressable>
-  );
-}
-
-type SquareCardProps = {
-  item: ShopItem;
-  highlighted: boolean;
-  dimmed: boolean;
+function ProductTile({
+  product,
+  isFav,
+  onOpen,
+  onFav,
+  onAdd,
+}: {
+  product: Product;
   isFav: boolean;
   onOpen: () => void;
   onFav: () => void;
   onAdd: () => void;
-};
-
-function SquareCard({ item, highlighted, dimmed, isFav, onOpen, onFav, onAdd }: SquareCardProps) {
+}) {
+  const subtitle = product.tags.length ? product.tags.slice(0, 3).join(' · ') : product.craftsmanship;
   return (
-    <View style={[styles.card, { flex: 1 }, dimmed && styles.dim, highlighted && styles.cardOn]}>
-      <Pressable
-        onPress={onOpen}
-        accessibilityRole="button"
-        accessibilityLabel={`Open product: ${item.name}`}
-        style={styles.squareImgWrap}
-      >
-        <Image source={item.source} style={IMG_FILL} resizeMode="cover" />
+    <View style={styles.card}>
+      <Pressable onPress={onOpen} accessibilityRole="button" accessibilityLabel={`Open product: ${product.name}`} style={styles.imgWrap}>
+        <SmartImage imageKey={product.image} uri={product.imageUrl} style={styles.img} />
       </Pressable>
-      <Heart on={isFav} onPress={onFav} />
-      <View style={styles.squareBody}>
+      <Pressable
+        onPress={onFav}
+        hitSlop={8}
+        accessibilityRole="button"
+        accessibilityLabel={isFav ? `Remove ${product.name} from wishlist` : `Add ${product.name} to wishlist`}
+        style={styles.heart}
+      >
+        <Ionicons name={isFav ? 'heart' : 'heart-outline'} size={17} color={isFav ? '#F0A35E' : '#F7F0E5'} />
+      </Pressable>
+      <View style={styles.body}>
         <AppText variant="subheading" color={DARK} numberOfLines={1}>
-          {item.name}
+          {product.name}
         </AppText>
         <Text style={styles.tags} numberOfLines={1}>
-          {item.tags}
+          {subtitle}
         </Text>
-        <View style={styles.priceRow}>
-          <Text style={styles.price}>{formatRwf(item.priceRwf)}</Text>
-          <Rating item={item} />
-        </View>
-        <AddButton onPress={onAdd} name={item.name} />
+        <Text style={styles.price}>{formatRwf(product.priceRwf)}</Text>
+        <Pressable
+          onPress={onAdd}
+          accessibilityRole="button"
+          accessibilityLabel={`Add ${product.name} to cart`}
+          style={({ pressed }) => [styles.addBtn, pressed && { opacity: 0.88 }]}
+        >
+          <Ionicons name="cart-outline" size={16} color="#F7F0E5" />
+          <Text style={styles.addText}>Add to Cart</Text>
+        </Pressable>
       </View>
     </View>
+  );
+}
+
+function ActiveChip({ label, onRemove }: { label: string; onRemove: () => void }) {
+  return (
+    <Pressable onPress={onRemove} accessibilityRole="button" accessibilityLabel={`Remove filter: ${label}`} style={styles.activeChip}>
+      <Text style={styles.activeChipText} numberOfLines={1}>
+        {label}
+      </Text>
+      <Ionicons name="close" size={14} color={DARK} />
+    </Pressable>
   );
 }
 
@@ -137,30 +117,136 @@ export default function ShopScreen() {
   const insets = useSafeAreaInsets();
   const toast = useToast();
   const { data, cartCount, toggleFavorite, addToCart } = useApp();
-  const [category, setCategory] = useState<ShopItem['category']>('T-Shirts');
-  const [showSearch, setShowSearch] = useState(false);
-  const [query, setQuery] = useState('');
+  const products = useProducts();
 
-  const matches = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    return new Set(ITEMS.filter((i) => !q || `${i.name} ${i.tags}`.toLowerCase().includes(q)).map((i) => i.id));
-  }, [query]);
+  const [category, setCategory] = useState(DEFAULT_PRODUCT_FILTERS.category);
+  const [price, setPrice] = useState<PriceRange>(DEFAULT_PRODUCT_FILTERS.price);
+  const [sort, setSort] = useState<ProductSort>(DEFAULT_PRODUCT_FILTERS.sort);
+  const [showSearch, setShowSearch] = useState(false);
+  const [showFilters, setShowFilters] = useState(false);
+  const [query, setQuery] = useState('');
+  const debouncedQuery = useDebouncedValue(query);
+
+  const categories = useMemo(() => {
+    const seen = Array.from(new Set(products.data.map((p) => p.category)));
+    return ['All', ...seen];
+  }, [products.data]);
+
+  const filters = { query: debouncedQuery, category, price, sort };
+  const visible = useMemo(
+    () => filterProducts(products.data, { query: debouncedQuery, category, price, sort }),
+    [products.data, debouncedQuery, category, price, sort],
+  );
+  const activeCount = activeFilterCount(filters);
+
+  const clearAll = () => {
+    setQuery('');
+    setCategory('All');
+    setPrice('all');
+    setSort('featured');
+  };
 
   const toggleSearch = () => {
     if (showSearch) setQuery('');
     setShowSearch((v) => !v);
   };
 
-  const add = (item: ShopItem) => {
-    const product = getProductById(item.id);
-    if (!product) return;
-    addToCart(product);
-    toast(`${item.name} added to cart`);
-  };
-  const open = (item: ShopItem) => navigation.navigate('ProductDetails', { productId: item.id });
-  const isFav = (item: ShopItem) => data.favorites.includes(item.id);
+  const add = useCallback(
+    (p: Product) => {
+      addToCart(p);
+      toast(`${p.name} added to cart`);
+    },
+    [addToCart, toast],
+  );
 
-  const [tshirt, bracelet, pen] = ITEMS;
+  const priceLabel = PRICE_RANGES.find((r) => r.id === price)?.label ?? '';
+  const sortLabel = SORTS.find((s) => s.id === sort)?.label ?? '';
+
+  const header = (
+    <>
+      {/* Category chips */}
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}>
+        {categories.map((c) => {
+          const on = c === category;
+          return (
+            <Pressable
+              key={c}
+              onPress={() => setCategory(c)}
+              accessibilityRole="button"
+              accessibilityState={{ selected: on }}
+              style={[styles.chip, on && styles.chipOn]}
+            >
+              <Ionicons name={CATEGORY_ICONS[c] ?? 'pricetag-outline'} size={18} color={on ? '#F7F0E5' : DARK} />
+              <Text style={[styles.chipText, on && { color: '#F7F0E5' }]}>{c}</Text>
+            </Pressable>
+          );
+        })}
+      </ScrollView>
+
+      {/* Result count + sort/filter toggle */}
+      <View style={styles.toolbar}>
+        <Text style={styles.count} accessibilityLiveRegion="polite">
+          {visible.length} {visible.length === 1 ? 'product' : 'products'}
+        </Text>
+        <Pressable
+          onPress={() => setShowFilters((v) => !v)}
+          accessibilityRole="button"
+          accessibilityState={{ expanded: showFilters }}
+          accessibilityLabel="Sort and filter"
+          style={styles.filterBtn}
+        >
+          <Ionicons name="options-outline" size={16} color={DARK} />
+          <Text style={styles.filterBtnText}>Sort & filter</Text>
+        </Pressable>
+      </View>
+
+      {showFilters && (
+        <View style={styles.panel}>
+          <Text style={styles.panelLabel}>Sort by</Text>
+          <View style={styles.panelRow}>
+            {SORTS.map((s) => (
+              <Pressable
+                key={s.id}
+                onPress={() => setSort(s.id)}
+                accessibilityRole="button"
+                accessibilityState={{ selected: s.id === sort }}
+                style={[styles.option, s.id === sort && styles.optionOn]}
+              >
+                <Text style={[styles.optionText, s.id === sort && { color: '#F7F0E5' }]}>{s.label}</Text>
+              </Pressable>
+            ))}
+          </View>
+          <Text style={styles.panelLabel}>Price</Text>
+          <View style={styles.panelRow}>
+            {PRICE_RANGES.map((r) => (
+              <Pressable
+                key={r.id}
+                onPress={() => setPrice(r.id)}
+                accessibilityRole="button"
+                accessibilityState={{ selected: r.id === price }}
+                style={[styles.option, r.id === price && styles.optionOn]}
+              >
+                <Text style={[styles.optionText, r.id === price && { color: '#F7F0E5' }]}>{r.label}</Text>
+              </Pressable>
+            ))}
+          </View>
+        </View>
+      )}
+
+      {/* Active filters with one-tap removal */}
+      {(activeCount > 0 || sort !== 'featured') && (
+        <View style={styles.activeRow}>
+          {debouncedQuery.trim() !== '' && <ActiveChip label={`“${debouncedQuery.trim()}”`} onRemove={() => setQuery('')} />}
+          {category !== 'All' && <ActiveChip label={category} onRemove={() => setCategory('All')} />}
+          {price !== 'all' && <ActiveChip label={priceLabel} onRemove={() => setPrice('all')} />}
+          {sort !== 'featured' && <ActiveChip label={sortLabel} onRemove={() => setSort('featured')} />}
+          <Pressable onPress={clearAll} accessibilityRole="button" hitSlop={8}>
+            <Text style={styles.clearAll}>Clear all</Text>
+          </Pressable>
+        </View>
+      )}
+    </>
+  );
 
   return (
     <View style={styles.root}>
@@ -209,78 +295,50 @@ export default function ShopScreen() {
             style={styles.searchInput}
             accessibilityLabel="Search products"
           />
+          {query !== '' && (
+            <Pressable onPress={() => setQuery('')} hitSlop={10} accessibilityRole="button" accessibilityLabel="Clear search">
+              <Ionicons name="close-circle" size={18} color={MUTED} />
+            </Pressable>
+          )}
         </View>
       )}
 
-      {/* Category chips */}
-      <View style={styles.chips}>
-        {CATEGORIES.map((c) => {
-          const on = c.label === category;
-          return (
-            <Pressable
-              key={c.label}
-              onPress={() => setCategory(c.label)}
-              accessibilityRole="button"
-              accessibilityState={{ selected: on }}
-              style={[styles.chip, on && styles.chipOn]}
-            >
-              <Ionicons name={c.icon} size={18} color={on ? '#F7F0E5' : DARK} />
-              <Text style={[styles.chipText, on && { color: '#F7F0E5' }]}>{c.label}</Text>
-            </Pressable>
-          );
-        })}
-      </View>
-
-      {/* Products: two cards, then one wide card. Always fills the screen. */}
-      <View style={styles.grid}>
-        <View style={[styles.gridRow, { flex: 1.3 }]}>
-          <SquareCard
-            item={tshirt}
-            highlighted={category === tshirt.category}
-            dimmed={!matches.has(tshirt.id)}
-            isFav={data.favorites.includes(tshirt.id)}
-            onOpen={() => open(tshirt)}
-            onFav={() => toggleFavorite(tshirt.id)}
-            onAdd={() => add(tshirt)}
-          />
-          <SquareCard
-            item={bracelet}
-            highlighted={category === bracelet.category}
-            dimmed={!matches.has(bracelet.id)}
-            isFav={data.favorites.includes(bracelet.id)}
-            onOpen={() => open(bracelet)}
-            onFav={() => toggleFavorite(bracelet.id)}
-            onAdd={() => add(bracelet)}
-          />
-        </View>
-
-        <View
-          style={[styles.card, styles.wide, !matches.has(pen.id) && styles.dim, category === pen.category && styles.cardOn]}
-        >
-          <Pressable
-            onPress={() => open(pen)}
-            accessibilityRole="button"
-            accessibilityLabel={`Open product: ${pen.name}`}
-            style={styles.wideImgWrap}
-          >
-            <Image source={pen.source} style={IMG_FILL} resizeMode="cover" />
-          </Pressable>
-          <Heart on={isFav(pen)} onPress={() => toggleFavorite(pen.id)} />
-          <View style={styles.wideBody}>
-            <AppText variant="subheading" color={DARK} numberOfLines={1}>
-              {pen.name}
-            </AppText>
-            <Text style={styles.tags} numberOfLines={1}>
-              {pen.tags}
-            </Text>
-            <View style={styles.priceRow}>
-              <Text style={styles.price}>{formatRwf(pen.priceRwf)}</Text>
-              <Rating item={pen} />
-            </View>
-            <AddButton onPress={() => add(pen)} name={pen.name} />
-          </View>
-        </View>
-      </View>
+      {products.loading && products.data.length === 0 ? (
+        <LoadingState label="Loading products…" />
+      ) : products.error && products.data.length === 0 ? (
+        <ErrorState message="We couldn't load the shop. Check your connection and try again." onRetry={products.reload} />
+      ) : (
+        <FlatList
+          data={visible}
+          keyExtractor={(p) => p.id}
+          numColumns={2}
+          columnWrapperStyle={styles.gridRow}
+          contentContainerStyle={styles.grid}
+          ListHeaderComponent={header}
+          keyboardShouldPersistTaps="handled"
+          initialNumToRender={8}
+          windowSize={7}
+          removeClippedSubviews
+          renderItem={({ item }) => (
+            <ProductTile
+              product={item}
+              isFav={data.favorites.includes(item.id)}
+              onOpen={() => navigation.navigate('ProductDetails', { productId: item.id })}
+              onFav={() => toggleFavorite(item.id)}
+              onAdd={() => add(item)}
+            />
+          )}
+          ListEmptyComponent={
+            <EmptyState
+              icon="search-outline"
+              title="No results"
+              message="Try removing a filter or searching for something else."
+              actionLabel={activeCount > 0 ? 'Clear all filters' : undefined}
+              onAction={activeCount > 0 ? clearAll : undefined}
+            />
+          }
+        />
+      )}
     </View>
   );
 }
@@ -340,10 +398,11 @@ const styles = StyleSheet.create({
   },
 
   // Chips
-  chips: { flexDirection: 'row', gap: 10, paddingHorizontal: SIDE, marginTop: 16 },
+  chips: { gap: 10, paddingHorizontal: SIDE, paddingTop: 16 },
   chip: {
-    flex: 1,
     height: 40,
+    minWidth: 44,
+    paddingHorizontal: 16,
     borderRadius: 20,
     flexDirection: 'row',
     alignItems: 'center',
@@ -354,46 +413,72 @@ const styles = StyleSheet.create({
   chipOn: { backgroundColor: BROWN },
   chipText: { fontFamily: 'Outfit_600SemiBold', fontSize: 13, color: DARK },
 
+  // Toolbar, panel, active filters
+  toolbar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: SIDE, marginTop: 14 },
+  count: { fontFamily: 'Outfit_600SemiBold', fontSize: 13, color: MUTED },
+  filterBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    minHeight: 44,
+    paddingHorizontal: 14,
+    borderRadius: 22,
+    borderWidth: 1,
+    borderColor: CARD_BORDER,
+    backgroundColor: '#FBF6EE',
+  },
+  filterBtnText: { fontFamily: 'Outfit_600SemiBold', fontSize: 13, color: DARK },
+  panel: { marginHorizontal: SIDE, marginTop: 10, padding: 14, borderRadius: 14, backgroundColor: '#FBF6EE', borderWidth: 1, borderColor: CARD_BORDER },
+  panelLabel: { fontFamily: 'Outfit_700Bold', fontSize: 12, color: MUTED, marginBottom: 8, marginTop: 4 },
+  panelRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 8 },
+  option: { minHeight: 36, justifyContent: 'center', paddingHorizontal: 12, borderRadius: 18, backgroundColor: '#EBDDC9' },
+  optionOn: { backgroundColor: BROWN },
+  optionText: { fontFamily: 'Outfit_600SemiBold', fontSize: 12, color: DARK },
+  activeRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8, paddingHorizontal: SIDE, marginTop: 10 },
+  activeChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    maxWidth: 220,
+    minHeight: 32,
+    paddingHorizontal: 10,
+    borderRadius: 16,
+    backgroundColor: '#EFE3D2',
+  },
+  activeChipText: { fontFamily: 'Outfit_500Medium', fontSize: 12, color: DARK, flexShrink: 1 },
+  clearAll: { fontFamily: 'Outfit_700Bold', fontSize: 12, color: '#B5651D', textDecorationLine: 'underline' },
+
   // Grid
-  grid: { flex: 1, paddingHorizontal: SIDE, paddingTop: 16, paddingBottom: 14, gap: GAP },
-  gridRow: { flexDirection: 'row', gap: GAP },
+  grid: { paddingBottom: 24, flexGrow: 1 },
+  gridRow: { gap: GAP, paddingHorizontal: SIDE, marginTop: GAP },
   card: {
+    flex: 1,
+    maxWidth: '50%',
     borderRadius: 14,
     overflow: 'hidden',
     backgroundColor: '#FBF6EE',
     borderWidth: 1,
     borderColor: CARD_BORDER,
   },
-  cardOn: { borderColor: CARAMEL },
-  dim: { opacity: 0.3 },
-
-  squareImgWrap: { flex: 1, minHeight: 60, overflow: 'hidden' },
-  squareBody: { padding: 12, paddingBottom: 12 },
-  wide: { flex: 0.95, flexDirection: 'row' },
-  wideImgWrap: { width: '46%', overflow: 'hidden' },
-  wideBody: { flex: 1, padding: 14, justifyContent: 'center' },
-
+  imgWrap: { height: 140, overflow: 'hidden' },
+  img: { width: '100%', height: '100%' },
+  body: { padding: 12 },
   heart: {
     position: 'absolute',
     top: 8,
     right: 8,
-    width: 30,
-    height: 30,
-    borderRadius: 15,
+    width: 32,
+    height: 32,
+    borderRadius: 16,
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: 'rgba(59,36,22,0.6)',
   },
-
   tags: { fontFamily: 'Outfit_500Medium', fontSize: 11, lineHeight: 16, color: MUTED, marginTop: 2 },
-  priceRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 6, marginBottom: 8 },
-  price: { fontFamily: 'Outfit_800ExtraBold', fontSize: 16, color: DARK },
-  rating: { flexDirection: 'row', alignItems: 'center', gap: 3 },
-  ratingText: { fontFamily: 'Outfit_500Medium', fontSize: 11, color: MUTED },
-
+  price: { fontFamily: 'Outfit_800ExtraBold', fontSize: 16, color: DARK, marginTop: 6, marginBottom: 8 },
   addBtn: {
-    height: 36,
-    borderRadius: 18,
+    height: 38,
+    borderRadius: 19,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',

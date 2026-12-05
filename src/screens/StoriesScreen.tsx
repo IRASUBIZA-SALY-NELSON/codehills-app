@@ -11,6 +11,8 @@ import { colors } from '../theme';
 import { useRootNav } from '../hooks/useRootNav';
 import { useApp } from '../hooks/AppContext';
 import { useStories } from '../hooks/useResource';
+import { useDebouncedValue } from '../hooks/useDebouncedValue';
+import { filterStories, type StorySort } from '../utils/listFilters';
 import type { TabParamList } from '../navigation/types';
 import type { Story } from '../types';
 
@@ -23,7 +25,6 @@ const SIDE = 20;
 const FEATURED_H = 280;
 const COMPACT_H = 168;
 const INK = colors.darkBrown;
-const FILTERS = ['All', 'Culture', 'Traditions', 'Heritage', 'Crafts', 'Places', 'Food', 'Saved'];
 
 function FilterChip({ label, selected, onPress }: { label: string; selected: boolean; onPress: () => void }) {
   return (
@@ -115,6 +116,8 @@ export default function StoriesScreen() {
   const [query, setQuery] = useState(route.params?.query ?? '');
   const [showSearch, setShowSearch] = useState(!!route.params?.query);
   const [filter, setFilter] = useState('All');
+  const [sort, setSort] = useState<StorySort>('default');
+  const debouncedQuery = useDebouncedValue(query);
 
   // Sync search text when navigated here from another screen with a query param.
   const routeQuery = route.params?.query;
@@ -125,15 +128,22 @@ export default function StoriesScreen() {
     setShowSearch(!!routeQuery);
   }
 
-  const visible = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    return stories.data.filter((s) => {
-      if (filter === 'Saved' && !data.bookmarks.includes(s.id)) return false;
-      if (filter !== 'All' && filter !== 'Saved' && s.category !== filter) return false;
-      if (!q) return true;
-      return [s.title, s.summary, s.subtitle, s.category, ...s.tags].some((t) => t.toLowerCase().includes(q));
-    });
-  }, [stories.data, query, filter, data.bookmarks]);
+  // Categories come from the stories themselves, so a chip never leads to an empty list.
+  const filters = useMemo(
+    () => ['All', ...Array.from(new Set(stories.data.map((s) => s.category))), 'Saved'],
+    [stories.data],
+  );
+
+  const visible = useMemo(
+    () => filterStories(stories.data, { query: debouncedQuery, filter, savedIds: data.bookmarks, sort }),
+    [stories.data, debouncedQuery, filter, data.bookmarks, sort],
+  );
+  const isFiltered = filter !== 'All' || debouncedQuery.trim() !== '' || sort !== 'default';
+  const clearAll = () => {
+    setFilter('All');
+    setQuery('');
+    setSort('default');
+  };
 
   const toggleSearch = () => {
     if (showSearch) setQuery('');
@@ -180,10 +190,33 @@ export default function StoriesScreen() {
           contentContainerStyle={styles.chips}
           style={styles.chipScroll}
         >
-          {FILTERS.map((f) => (
+          {filters.map((f) => (
             <FilterChip key={f} label={f} selected={f === filter} onPress={() => setFilter(f)} />
           ))}
         </ScrollView>
+
+        {/* Result count, sort toggle and clear */}
+        <View style={styles.toolbar}>
+          <AppText style={styles.count} accessibilityLiveRegion="polite">
+            {visible.length} {visible.length === 1 ? 'story' : 'stories'}
+          </AppText>
+          <View style={styles.toolbarRight}>
+            {isFiltered && (
+              <Pressable onPress={clearAll} hitSlop={8} accessibilityRole="button">
+                <AppText style={styles.clearAll}>Clear all</AppText>
+              </Pressable>
+            )}
+            <Pressable
+              onPress={() => setSort((v) => (v === 'default' ? 'name' : 'default'))}
+              accessibilityRole="button"
+              accessibilityLabel={sort === 'name' ? 'Sorted A to Z. Tap for featured order' : 'Featured order. Tap to sort A to Z'}
+              style={styles.sortBtn}
+            >
+              <Ionicons name="swap-vertical" size={15} color={INK} />
+              <AppText style={styles.sortText}>{sort === 'name' ? 'A–Z' : 'Featured'}</AppText>
+            </Pressable>
+          </View>
+        </View>
       </View>
 
       {stories.loading ? (
@@ -215,8 +248,7 @@ export default function StoriesScreen() {
               }
               actionLabel="Show all stories"
               onAction={() => {
-                setFilter('All');
-                setQuery('');
+                clearAll();
                 setShowSearch(false);
               }}
             />
@@ -266,7 +298,13 @@ const styles = StyleSheet.create({
   },
 
   // Chips: 34dp high pills, 11dp gap
-  chipScroll: { flexGrow: 0, marginTop: 16, marginBottom: 15 },
+  chipScroll: { flexGrow: 0, marginTop: 16, marginBottom: 6 },
+  toolbar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: SIDE, marginBottom: 10 },
+  toolbarRight: { flexDirection: 'row', alignItems: 'center', gap: 14 },
+  count: { fontFamily: 'Outfit_600SemiBold', fontSize: 13, color: '#6F6054' },
+  clearAll: { fontFamily: 'Outfit_700Bold', fontSize: 13, color: colors.caramel, textDecorationLine: 'underline' },
+  sortBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, minHeight: 36, paddingHorizontal: 12, borderRadius: 18, backgroundColor: '#EFE3D2' },
+  sortText: { fontFamily: 'Outfit_600SemiBold', fontSize: 13, color: INK },
   chips: { paddingHorizontal: SIDE, gap: 11, paddingVertical: 4 },
   chip: {
     height: 34,
