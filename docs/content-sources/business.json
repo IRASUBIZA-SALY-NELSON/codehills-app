@@ -1,0 +1,357 @@
+{
+  "_meta": {
+    "researched": "2026-12-05",
+    "note": "Facts gathered from official Rwandan government pages. Re-check before each release: rates and thresholds change."
+  },
+  "checklist": [
+    {
+      "id": "choose-business-type",
+      "title": "Choose: individual enterprise or company",
+      "detail": "RDB offers two main routes for local owners: an 'Enterprise (individual trader)', which is a business in the owner's own name, and a 'Domestic company'. Individual businesses pay Personal Income Tax and companies pay Corporate Income Tax.",
+      "who": "everyone",
+      "url": "https://businessprocedures.rdb.rw/menu/1?l=en",
+      "sources": [
+        "https://businessprocedures.rdb.rw/menu/1?l=en",
+        "https://www.rra.gov.rw/en/domestic-tax-services/registration-de-registration/default-title",
+        "https://www.rra.gov.rw/fileadmin/Folder_for_2025/RRA_Tax_Handbook_2025_Final.pdf"
+      ]
+    },
+    {
+      "id": "register-with-rdb",
+      "title": "Register your business online with RDB",
+      "detail": "Register online on the RDB business registration portal. It is free and takes up to about 6 hours. Rwandans need their National ID number, and the certificate is sent by email. The law asks you to register within 7 days of starting the business. Internet cafés may charge for helping, but RDB itself charges nothing.",
+      "who": "everyone",
+      "url": "https://urs.rdb.rw/",
+      "sources": [
+        "https://businessprocedures.rdb.rw/procedure/print/6/step/0?showRecourses=true&showCertification=false&l=en",
+        "https://businessprocedures.rdb.rw/procedure/print/5/step/0?showRecourses=true&showCertification=false&l=en",
+        "https://www.rra.gov.rw/en/domestic-tax-services/registration-de-registration/default-title",
+        "https://www.rra.gov.rw/fileadmin/Folder_for_2025/BASIC_INFORMATION_version_2025.pdf"
+      ]
+    },
+    {
+      "id": "get-tin",
+      "title": "Get your TIN automatically at registration",
+      "detail": "RDB and RRA systems are linked, so registering gives you a single Tax Identification Number (TIN). For companies, the company code on the certificate is also the TIN and the social security number. You are also registered for income tax and for E-Tax automatically.",
+      "who": "everyone",
+      "url": "https://www.rra.gov.rw/en/domestic-tax-services/registration-de-registration/default-title",
+      "sources": [
+        "https://www.rra.gov.rw/en/domestic-tax-services/registration-de-registration/default-title",
+        "https://businessprocedures.rdb.rw/procedure/print/5/step/0?showRecourses=true&showCertification=false&l=en",
+        "https://www.rra.gov.rw/fileadmin/Folder_for_2025/RRA_Tax_Handbook_2025_Final.pdf"
+      ]
+    },
+    {
+      "id": "use-ebm",
+      "title": "Issue invoices from an approved EBM",
+      "detail": "Anyone carrying out a taxable activity must issue invoices from an electronic invoicing system approved by RRA (EBM).",
+      "who": "everyone carrying out a taxable activity",
+      "url": "https://www.rra.gov.rw/",
+      "sources": [
+        "https://www.rra.gov.rw/fileadmin/Folder_for_2025/BASIC_INFORMATION_version_2025.pdf"
+      ]
+    },
+    {
+      "id": "declare-income-tax",
+      "title": "Declare income tax every year by 31 March",
+      "detail": "Declare and pay income tax by 31 March for the previous year (1 January to 31 December), then pay quarterly prepayments by 30 June, 30 September and 31 December. Declare on E-Tax. Flat-tax and lump-sum payers whose only tax is income tax can also use M-Declaration by dialling *800#.",
+      "who": "everyone with a TIN",
+      "url": "https://etax.rra.gov.rw",
+      "sources": [
+        "https://www.rra.gov.rw/fileadmin/Folder_for_2025/BASIC_INFORMATION_version_2025.pdf",
+        "https://www.rra.gov.rw/fileadmin/Folder_for_2025/RRA_Tax_Handbook_2025_Final.pdf"
+      ]
+    },
+    {
+      "id": "trading-licence-tax",
+      "title": "Pay trading licence tax (patente) after year two",
+      "detail": "Any business activity in a district pays trading licence tax, also called 'patente'. The amount depends on turnover, and you need the certificate to operate. RDB-registered businesses are enrolled automatically. Micro and small businesses are exempt for their first two years. After that it is due by 31 January each year.",
+      "who": "everyone (micro and small businesses exempt for the first 2 years)",
+      "url": "https://www.rra.gov.rw/",
+      "sources": [
+        "https://www.rra.gov.rw/fileadmin/Folder_for_2025/BASIC_INFORMATION_version_2025.pdf",
+        "https://www.rra.gov.rw/fileadmin/Folder_for_2025/RRA_Tax_Handbook_2025_Final.pdf",
+        "https://businessprocedures.rdb.rw/menu/1?l=en"
+      ]
+    },
+    {
+      "id": "register-vat",
+      "title": "Register for VAT once you pass the threshold",
+      "detail": "You must register for VAT within 7 days if taxable turnover passed Rwf 20,000,000 in the previous year or Rwf 5,000,000 in the previous quarter. Registration is through the Registrar General (RDB). Below the threshold you may register voluntarily. If all your activities are VAT-exempt, you do not need to register.",
+      "who": "if turnover exceeds Rwf 20 million a year or Rwf 5 million a quarter",
+      "url": "https://www.rra.gov.rw/en/domestic-tax-services/registration-de-registration/default-title",
+      "sources": [
+        "https://www.rra.gov.rw/fileadmin/Folder_for_2025/BASIC_INFORMATION_version_2025.pdf",
+        "https://www.rra.gov.rw/fileadmin/user_upload/VAT__EN_2025.pdf",
+        "https://www.rra.gov.rw/en/domestic-tax-services/registration-de-registration/default-title"
+      ]
+    },
+    {
+      "id": "declare-vat",
+      "title": "File VAT returns, even with zero sales",
+      "detail": "With annual turnover up to Rwf 200 million you declare VAT quarterly, within 15 days after each quarter. Above that you declare monthly. You must file even if you made no sales or owe nothing, and you pay within the same 15 days.",
+      "who": "if VAT-registered",
+      "url": "https://etax.rra.gov.rw",
+      "sources": [
+        "https://www.rra.gov.rw/fileadmin/Folder_for_2025/BASIC_INFORMATION_version_2025.pdf",
+        "https://www.rra.gov.rw/fileadmin/user_upload/VAT__EN_2025.pdf"
+      ]
+    },
+    {
+      "id": "register-rssb-employer",
+      "title": "Register as an employer with RSSB",
+      "detail": "Employers register their business and their employees on RSSB's Ishema platform. New employees get an RSSB number automatically if they don't have one. PAYE, pension, maternity, medical and CBHI contributions are declared together in one declaration on Ishema.",
+      "who": "if you hire staff",
+      "url": "https://ishema.rssb.rw/",
+      "sources": [
+        "https://www.rssb.rw/get-rssb-number",
+        "https://www.rra.gov.rw/fileadmin/Folder_for_2025/RRA_Tax_Handbook_2025_Final.pdf"
+      ]
+    },
+    {
+      "id": "declare-paye",
+      "title": "Withhold PAYE from salaries",
+      "detail": "Employers withhold PAYE: 0% on monthly taxable income up to Rwf 60,000, 10% up to Rwf 100,000, 20% up to Rwf 200,000 and 30% above that. Employers with turnover up to Rwf 200 million may declare quarterly, within 15 days after the quarter. Casual labourers are taxed at 15%, with the first Rwf 60,000 a month at 0%.",
+      "who": "if you hire staff",
+      "url": "https://ishema.rssb.rw/",
+      "sources": [
+        "https://www.rra.gov.rw/fileadmin/Folder_for_2025/BASIC_INFORMATION_version_2025.pdf"
+      ]
+    },
+    {
+      "id": "rwanda-fda-authorisation",
+      "title": "Get Rwanda FDA authorisation for food or cosmetics",
+      "detail": "Rwanda FDA regulates processed foods, cosmetics and household chemicals. Cosmetics and household chemicals need a Rwanda FDA Marketing Authorization before they go on sale. Food business operators are licensed by Rwanda FDA, and processed food products are registered through its IRIMS system.",
+      "who": "if you make or sell processed food, cosmetics or household chemicals",
+      "url": "https://irims.rwandafda.gov.rw/",
+      "sources": [
+        "https://rwandafda.gov.rw/",
+        "https://rwandafda.gov.rw/cosmetics-households/registration",
+        "https://rwandafda.gov.rw/registers/premises-lisences"
+      ]
+    },
+    {
+      "id": "rsb-s-mark",
+      "title": "Certify your product with RSB (S-Mark)",
+      "detail": "The Rwanda Standards Board certifies products that meet standards, and certified products carry the Standardization Mark (S-Mark). Register with RDB first, then apply on the RSB e-service portal. The fee step applies to industries not categorised as SMEs. Certificates are renewed every five years, with surveillance audits in between. Through its Zamukana Ubuziranenge programme, RSB gives MSMEs technical help toward the S-Mark.",
+      "who": "if you manufacture products and want (or need) the S-Mark",
+      "url": "https://portal.rsb.gov.rw/login.php",
+      "sources": [
+        "https://www.rsb.gov.rw/certifications/product-certification",
+        "https://www.rsb.gov.rw/root/faqs",
+        "https://www.rsb.gov.rw/services/about-zamukana-ubuziranenge-zu-program/technical-assistance-in-the-implementation-of-standards/5"
+      ]
+    }
+  ],
+  "taxFacts": [
+    {
+      "id": "vat-standard-rate",
+      "label": "Standard VAT rate",
+      "value": "18%",
+      "detail": "Most goods and services supplied in Rwanda or imported are taxed at 18%. Exports and some other items are zero-rated (0%), and some are exempt.",
+      "sources": [
+        "https://www.rra.gov.rw/fileadmin/Folder_for_2025/BASIC_INFORMATION_version_2025.pdf",
+        "https://www.rra.gov.rw/fileadmin/user_upload/VAT__EN_2025.pdf"
+      ]
+    },
+    {
+      "id": "vat-threshold",
+      "label": "VAT registration threshold",
+      "value": "Rwf 20,000,000 a year or Rwf 5,000,000 a quarter",
+      "detail": "Measured on the previous fiscal year or the previous quarter, and you must register within 7 days.",
+      "sources": [
+        "https://www.rra.gov.rw/fileadmin/Folder_for_2025/BASIC_INFORMATION_version_2025.pdf",
+        "https://www.rra.gov.rw/en/domestic-tax-services/registration-de-registration/default-title"
+      ]
+    },
+    {
+      "id": "flat-tax-micro",
+      "label": "Flat tax for micro-enterprises (turnover up to Rwf 12 million)",
+      "value": "Rwf 0–2M: no tax; 2–4M: Rwf 60,000; 4–7M: Rwf 120,000; 7–10M: Rwf 210,000; 10–12M: Rwf 300,000 per year",
+      "detail": "A fixed yearly amount based on annual turnover, with quarterly prepayments based on quarterly turnover.",
+      "sources": [
+        "https://www.rra.gov.rw/fileadmin/Folder_for_2025/BASIC_INFORMATION_version_2025.pdf"
+      ]
+    },
+    {
+      "id": "lump-sum-small",
+      "label": "Lump-sum tax for small enterprises (turnover Rwf 12–20 million)",
+      "value": "3% of annual turnover",
+      "detail": "Applies to turnover between Rwf 12,000,001 and Rwf 20,000,000. You can opt to be taxed on actual profit instead if you keep accounts, but that choice holds for 3 years.",
+      "sources": [
+        "https://www.rra.gov.rw/fileadmin/Folder_for_2025/BASIC_INFORMATION_version_2025.pdf",
+        "https://www.rra.gov.rw/en/public-information/news-updates/income-tax-declaration/lampsum"
+      ]
+    },
+    {
+      "id": "pit-real-regime",
+      "label": "Personal income tax on real profit (individuals above the lump-sum range)",
+      "value": "0% to Rwf 720,000; 10% to 1.2M; 20% to 2.4M; 30% above",
+      "detail": "Applies to an individual's annual taxable business profit under the real regime.",
+      "sources": [
+        "https://www.rra.gov.rw/fileadmin/Folder_for_2025/BASIC_INFORMATION_version_2025.pdf"
+      ]
+    },
+    {
+      "id": "cit-rate",
+      "label": "Corporate income tax rate",
+      "value": "28%",
+      "detail": "The standard rate on company profits. Newly listed companies and gaming companies have special rates.",
+      "sources": [
+        "https://www.rra.gov.rw/fileadmin/Folder_for_2025/BASIC_INFORMATION_version_2025.pdf"
+      ]
+    },
+    {
+      "id": "income-tax-deadline",
+      "label": "Annual income tax deadline",
+      "value": "31 March",
+      "detail": "Declare and pay for the previous calendar year by 31 March, then pay quarterly prepayments by 30 June, 30 September and 31 December.",
+      "sources": [
+        "https://www.rra.gov.rw/fileadmin/Folder_for_2025/BASIC_INFORMATION_version_2025.pdf"
+      ]
+    },
+    {
+      "id": "trading-licence-bands",
+      "label": "Trading licence tax (smaller bands)",
+      "value": "Turnover Rwf 2–7M: Rwf 100,000/yr; 7–12M: 120,000; 12–20M: 160,000; 20–200M: 280,000",
+      "detail": "Businesses not registered for income tax pay Rwf 60,000 in urban areas or Rwf 30,000 in rural areas. Micro and small businesses are exempt for their first two years.",
+      "sources": [
+        "https://www.rra.gov.rw/fileadmin/Folder_for_2025/BASIC_INFORMATION_version_2025.pdf"
+      ]
+    },
+    {
+      "id": "late-filing-fine-small",
+      "label": "Fixed fine for late filing (turnover Rwf 2–20 million)",
+      "value": "Rwf 50,000",
+      "detail": "Applies, for example, when a declaration is filed late. Micro-enterprises with turnover below Rwf 2 million are excused from the late-filing fine.",
+      "sources": [
+        "https://www.rra.gov.rw/fileadmin/Folder_for_2025/BASIC_INFORMATION_version_2025.pdf"
+      ]
+    },
+    {
+      "id": "pension-contribution",
+      "label": "RSSB pension contribution (2025–2026)",
+      "value": "12% of gross salary (6% employer + 6% employee)",
+      "detail": "RSSB has announced that the rate rises by 2 points a year from January 2027 (14% in 2027, reaching 20% by 2030). Check the current rate with RSSB before you run payroll.",
+      "sources": [
+        "https://imisanzu.rssb.rw/",
+        "https://www.rssb.rw/uploads/RSSB_FAQS_All_languages_2_760b75b195.pdf"
+      ]
+    }
+  ],
+  "financing": [
+    {
+      "id": "brd-ex-bdf-guarantees",
+      "name": "BRD credit guarantees (formerly Business Development Fund, BDF)",
+      "type": "guarantee",
+      "detail": "BDF no longer operates on its own. Its services, including credit guarantees for MSMEs, continue under the Development Bank of Rwanda (BRD). You do not apply to BRD for a guarantee yourself: ask your bank, microfinance institution or SACCO, and they deal with BRD. Help is available at online.brd.rw, at SACCOs with BRD-trained staff, and on toll-free 3288.",
+      "url": "https://www.brd.rw/wp-content/uploads/2026/02/BRD_BDF_Integration.pdf",
+      "sources": [
+        "https://www.brd.rw/wp-content/uploads/2026/02/BRD_BDF_Integration.pdf",
+        "https://www.minecofin.gov.rw/fileadmin/user_upload/Minecofin/Publications/PRESS_RELEASES/BRD_and_BDF_Integration/Press_Release_31_July__25.pdf"
+      ]
+    },
+    {
+      "id": "umurenge-sacco",
+      "name": "Umurenge SACCOs",
+      "type": "savings",
+      "detail": "A government initiative started in 2008 to put at least one savings and credit cooperative in every administrative sector (umurenge). Members can save and get loans for business activities. SACCOs are also a contact point for BRD (former BDF) services.",
+      "url": "https://www.rca.gov.rw/cooperatives/about-saccos",
+      "sources": [
+        "https://www.rca.gov.rw/cooperatives/about-saccos",
+        "https://www.brd.rw/wp-content/uploads/2026/02/BRD_BDF_Integration.pdf"
+      ]
+    },
+    {
+      "id": "kataza",
+      "name": "Kataza (BRD and Mastercard Foundation)",
+      "type": "loan",
+      "detail": "A BRD-led programme with the Mastercard Foundation and partners. It offers loans and capacity building for youth and women, especially in agriculture, tourism and hospitality. Loans are accessed through SACCOs and microfinance institutions.",
+      "url": "https://www.brd.rw/growing-businesses-confidence-and-futures-with-kataza/",
+      "sources": [
+        "https://www.brd.rw/growing-businesses-confidence-and-futures-with-kataza/"
+      ]
+    },
+    {
+      "id": "hanga-pitchfest",
+      "name": "Hanga Pitchfest",
+      "type": "competition",
+      "detail": "A national innovation competition organised by the Ministry of ICT and Innovation and RDB, where shortlisted startups go through bootcamps and pitch for grant money. In the 2025 edition (final on 14 November 2025), the top prizes were Rwf 50 million, Rwf 20 million and Rwf 15 million.",
+      "url": "https://www.minict.gov.rw/news-detail/hanga-pitch-festival",
+      "sources": [
+        "https://www.minict.gov.rw/news-detail/hanga-pitch-festival",
+        "https://www.risa.gov.rw/news-detail/hanga-pitch-fest-2025-rwanda-showcasing-innovation-youth-talent-and-homegrown-solutions",
+        "https://www.newtimes.co.rw/article/31268/news/technology/ict-minister-praises-rising-wave-of-young-rwandan-innovators/amp"
+      ]
+    },
+    {
+      "id": "rsb-zamukana-ubuziranenge",
+      "name": "RSB Zamukana Ubuziranenge (quality support for MSMEs)",
+      "type": "grant",
+      "detail": "Not money, but in-kind support: RSB assesses gaps, trains and coaches MSMEs toward S-Mark or quality-system certification. RSB's animal-products page says the technical assistance is given at no cost. Contact zamukana.ubuziranenge@rsb.gov.rw or call 3250.",
+      "url": "https://www.rsb.gov.rw/services/about-zamukana-ubuziranenge-zu-program/technical-assistance-in-the-implementation-of-standards/5",
+      "sources": [
+        "https://www.rsb.gov.rw/services/about-zamukana-ubuziranenge-zu-program/technical-assistance-in-the-implementation-of-standards/5",
+        "https://www.rsb.gov.rw/services/about-zamukana-ubuziranenge-zu-program/technical-assistance-in-the-implementation-of-standards/agro-processing/animal-products"
+      ]
+    }
+  ],
+  "culture": [
+    {
+      "id": "ikimina",
+      "term": "Ikimina (plural: ibimina)",
+      "meaning": "Savings group / tontine",
+      "detail": "A group of at least five people who save together and lend to members. Many small traders use one to raise working capital. A ministerial order lets an ikimina register for free with its sector administration, online or on paper, and gain legal status.",
+      "sources": [
+        "https://www.minecofin.gov.rw/news-detail/what-you-need-to-know-about-the-ministerial-order-outlining-the-operation-of-tontines",
+        "https://www.ktpress.rw/2026/10/rwanda-moves-to-protect-rwf54-billion-held-by-nearly-15000-savings-groups/"
+      ]
+    },
+    {
+      "id": "umuganda",
+      "term": "Umuganda",
+      "meaning": "Monthly national community work",
+      "detail": "Held on the last Saturday of every month, from 08:00 to 11:00. Participation is required by law for able adults aged 18 to 65. Plan Saturday opening hours, deliveries and staff schedules around it.",
+      "sources": [
+        "https://www.rwandainsouthafrica.gov.rw/info/practical-info",
+        "https://www.rgb.rw/fileadmin/user_upload/RGB/Publications/HOME_GROWN_SOLUTIONS/Impact_Assessment_of_Umuganda_2007-2016.pdf"
+      ]
+    },
+    {
+      "id": "made-in-rwanda",
+      "term": "Made in Rwanda",
+      "meaning": "National policy promoting locally made goods",
+      "detail": "A government policy, coordinated by a secretariat within MINICOM, to grow the domestic market by developing value chains and improving the quality and price competitiveness of local products.",
+      "sources": [
+        "https://minicom.gov.rw/1-1/made-in-rwanda-secretariat"
+      ]
+    },
+    {
+      "id": "umurenge",
+      "term": "Umurenge",
+      "meaning": "Sector (local administrative level)",
+      "detail": "The sector is where many small-business services happen. Savings groups register at sector level, and Umurenge SACCOs were planned with at least one in every sector.",
+      "sources": [
+        "https://www.rca.gov.rw/cooperatives/about-saccos",
+        "https://www.minecofin.gov.rw/news-detail/what-you-need-to-know-about-the-ministerial-order-outlining-the-operation-of-tontines"
+      ]
+    }
+  ],
+  "unverified": [
+    "Pension rate: RSSB's own portal (imisanzu.rssb.rw) confirms 6% + 6% of gross salary. The 2-point yearly rise from January 2027 (14% in 2027, reaching 20% by 2030) comes only from a search snippet of the RSSB FAQ PDF, which returned 404 when fetched, plus secondary sources (EY, New Times) citing Presidential Order 086/01 of 12/12/2024. It takes effect within a month of today: re-check before publishing.",
+    "RSSB occupational hazards (2%, employer only) and maternity (0.3% + 0.3%) rates, and the 7-working-day deadline to register new employees, appeared only in search snippets of RRA/RSSB pages that I could not open, so they are left out. A snippet also mentioned an RSSB notice that pension (12%) and occupational hazards (2%) must be declared separately from November 2026; not confirmed.",
+    "Rwanda FDA: that a locally made processed food needs a Rwanda FDA premises licence before the product can be registered, and the fee amounts (e.g. Rwf 120,000 for 'other processed food products', from an older fees regulation), appeared only in search snippets. The rwandafda.gov.rw PDFs returned 403 and the food page has almost no text. Perishable foods are reportedly exempt from registration (snippet only). The checklist item states only what the opened pages say.",
+    "RSB fees: a search summary cited a news report (allAfrica, Oct 2025) that from January 2025 RSB quality services, certification included, are free for MSMEs, with a Rwf 100,000 per-service cap for large firms. RSB's product-certification page says only that the fee step applies to 'industries that are not categorized as SMES'. Not stated as fact in the JSON.",
+    "Trading licence deadline: the RRA November 2025 guide and RDB's procedures site say 31 January, but an example in the RRA Tax Handbook 2025 gives 31 March 2025. I used 31 January (the newer source); confirm with RRA (call 3004).",
+    "RDB pages on org.rdb.rw and rdb.rw (business registration page, 2026 service charter) failed to load because of an SSL certificate error, so the beneficial-ownership filing requirement for companies (search snippet only) is left out. The RDB facts come from businessprocedures.rdb.rw, certified 07/06/2023 for companies and 21/09/2011 for individual enterprises, plus RRA pages. The '6 hours' is RDB's stated maximum for compliant applications.",
+    "Whether the RDB online portal is urs.rdb.rw (named on businessprocedures.rdb.rw, and live) or org.rdb.rw (named in some search snippets): urs.rdb.rw responds and is the one used.",
+    "Umuganda: the 18–65 age range and Law No 53/2007 come from an RGB report dated 2017, and the law may since have been replaced. That shops close during Umuganda appeared in search snippets (visitrwanda.com, news) but was not confirmed on an opened official page, so the JSON does not claim closures.",
+    "Hanga Pitchfest: no 2026 call for applications was found. 2025 prize amounts come from The New Times, because the official RISA page does not list amounts. Eligibility seen only for older editions (tech-enabled startups registered in Rwanda, under 5 years old, with a working prototype, per a 2022 snippet), so it is left out.",
+    "BDF former products (partial credit guarantee covering up to 50% for SMEs or 75% for women and youth, matching grants): the terms seen are from 2023, before the merger into BRD, and current BRD terms are not published on the pages opened. Left out.",
+    "Ubudehe: left out on purpose. MINALOC replaced Ubudehe categories for targeting services with the Imibereho Social Registry on 29 February 2024 (snippet of a MINALOC page), and it is not a business requirement.",
+    "Made in Rwanda: the start dates (campaign 2015, policy 2017), priority sectors, and the Made in Rwanda Expo organiser (Private Sector Federation) were seen only in secondary or snippet sources. Left out.",
+    "The 'opening a business bank account' requirement: no official source found requiring one for small businesses. Not included.",
+    "Pension increase from January 2027: RSSB FAQ PDF seen only as a search snippet (the PDF returned 404); the app tells users to check the current rate with RSSB.",
+    "SHABUKA (BRD) removed from the app: it targets businesses with turnover of Rwf 500 million or more, not micro businesses."
+  ]
+}

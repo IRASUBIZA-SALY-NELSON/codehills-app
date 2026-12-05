@@ -35,6 +35,9 @@ export function TextField({ label, icon, error, password = false, multiline, ...
         {icon && <Ionicons name={icon} size={20} color={colors.caramel} style={styles.icon} />}
         <TextInput
           {...rest}
+          // Screen readers announce the visible label, not the placeholder example.
+          accessibilityLabel={rest.accessibilityLabel ?? label}
+          accessibilityHint={rest.accessibilityHint ?? (error ? error : undefined)}
           multiline={multiline}
           secureTextEntry={hidden}
           placeholderTextColor="#A39283"

@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useReducer, useRef, useState } from 'react';
-import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Alert, Pressable, ScrollView, Share, StyleSheet, View } from 'react-native';
 import { useRoute, RouteProp } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
 import { Screen } from '../components/Screen';
@@ -14,8 +14,9 @@ import { colors, radius, shadow } from '../theme';
 import { fetchBusinessOrders } from '../services/business';
 import { useRootNav } from '../hooks/useRootNav';
 import { useApp } from '../hooks/AppContext';
-import { useLearningResources } from '../hooks/useResource';
 import { formatRwf } from '../utils/format';
+import { modelToText, planToText } from '../utils/businessExport';
+import { BusinessToolkit } from '../components/business/BusinessToolkit';
 import { hasErrors, validatePositiveNumber, validateRequired } from '../utils/validation';
 import {
   generateBusinessModel,
@@ -53,22 +54,21 @@ function asyncReducer<T>(_: AsyncState<T>, action: AsyncAction<T>): AsyncState<T
 /* Screen                                                                      */
 /* -------------------------------------------------------------------------- */
 
-type Tab = 'plan' | 'model' | 'products' | 'orders' | 'learning';
+type Tab = 'plan' | 'model' | 'products' | 'orders' | 'toolkit';
 
 const tabs: { id: Tab; label: string }[] = [
   { id: 'plan', label: 'Business Plan' },
   { id: 'model', label: 'Business Model' },
   { id: 'products', label: 'Products' },
   { id: 'orders', label: 'Orders' },
-  { id: 'learning', label: 'Learning' },
+  { id: 'toolkit', label: 'Toolkit' },
 ];
 
-/** Screen 15: business profile with an AI-generated plan and business model, products, orders and learning. */
+/** Screen 15: business profile with an AI-generated plan and business model, products, orders and a business toolkit. */
 export default function BusinessDashboardScreen() {
   const navigation = useRootNav();
   const { params } = useRoute<RouteProp<RootStackParamList, 'BusinessDashboard'>>();
   const { data, addBusinessProduct, removeBusinessProduct } = useApp();
-  const resources = useLearningResources();
 
   const materials = useMemo(
     () => (params?.materials ?? []).filter(Boolean),
@@ -248,7 +248,7 @@ export default function BusinessDashboardScreen() {
               </View>
             )}
             {planState.status === 'success' && (
-              <PlanView plan={planState.data} onAddProduct={addIdeaAsProduct} onRegenerate={() => setPlanAttempt((a) => a + 1)} />
+              <PlanView businessName={business.name} plan={planState.data} onAddProduct={addIdeaAsProduct} onRegenerate={() => setPlanAttempt((a) => a + 1)} />
             )}
           </View>
         )}
@@ -276,7 +276,7 @@ export default function BusinessDashboardScreen() {
               </View>
             )}
             {modelState.status === 'success' && (
-              <ModelView model={modelState.data} onRegenerate={() => setModelAttempt((a) => a + 1)} />
+              <ModelView businessName={business.name} model={modelState.data} onRegenerate={() => setModelAttempt((a) => a + 1)} />
             )}
           </View>
         )}
@@ -366,28 +366,8 @@ export default function BusinessDashboardScreen() {
           </View>
         )}
 
-        {/* Learning */}
-        {tab === 'learning' && (
-          <View>
-            <SectionTitle>Business learning</SectionTitle>
-            {resources.data.map((r) => (
-              <Pressable
-                key={r.id}
-                style={styles.rowCard}
-                onPress={() => navigation.navigate('LearningResource', { resourceId: r.id })}
-                accessibilityRole="button"
-                accessibilityLabel={`Open lesson: ${r.title}`}
-              >
-                <Ionicons name="school-outline" size={22} color={colors.caramel} />
-                <View style={{ flex: 1, marginLeft: 12 }}>
-                  <AppText variant="subheading">{r.title}</AppText>
-                  <AppText variant="small" color={colors.muted}>{r.summary}</AppText>
-                </View>
-                <Ionicons name="chevron-forward" size={18} color={colors.muted} />
-              </Pressable>
-            ))}
-          </View>
-        )}
+        {/* Toolkit */}
+        {tab === 'toolkit' && <BusinessToolkit />}
 
       </ScrollView>
     </Screen>
@@ -399,10 +379,12 @@ export default function BusinessDashboardScreen() {
 /* -------------------------------------------------------------------------- */
 
 function PlanView({
+  businessName,
   plan,
   onAddProduct,
   onRegenerate,
 }: {
+  businessName: string;
   plan: BusinessPlan;
   onAddProduct: (name: string, priceRwf: number) => void;
   onRegenerate: () => void;
@@ -524,6 +506,13 @@ function PlanView({
         AI-generated suggestions. Amounts are rough estimates — check prices in your local market, and confirm
         registration and tax requirements with RDB and RRA before you act.
       </AppText>
+      <Button
+        title="Share plan"
+        icon="share-outline"
+        onPress={() => Share.share({ title: `${businessName} business plan`, message: planToText(businessName, plan) }).catch(() => {})}
+        accessibilityHint="Opens your phone's share menu with the plan as text"
+        style={{ marginBottom: 10 }}
+      />
       <Button title="Regenerate plan" icon="refresh" variant="secondary" onPress={onRegenerate} />
     </View>
   );
@@ -549,7 +538,7 @@ const MODEL_BLOCKS: {
   { key: 'revenueStreams', icon: 'trending-up-outline', title: 'Revenue streams' },
 ];
 
-function ModelView({ model, onRegenerate }: { model: BusinessModelCanvas; onRegenerate: () => void }) {
+function ModelView({ businessName, model, onRegenerate }: { businessName: string; model: BusinessModelCanvas; onRegenerate: () => void }) {
   const blocks = MODEL_BLOCKS.filter((b) => model[b.key].length > 0);
   const total = blocks.reduce((n, b) => n + model[b.key].length, 0);
 
@@ -576,6 +565,13 @@ function ModelView({ model, onRegenerate }: { model: BusinessModelCanvas; onRege
       <AppText variant="caption" color={colors.muted} style={{ marginTop: 6, marginBottom: 12 }}>
         {`AI-generated suggestions across ${total} points — use them as a starting point and adapt them to your market.`}
       </AppText>
+      <Button
+        title="Share model"
+        icon="share-outline"
+        onPress={() => Share.share({ title: `${businessName} business model`, message: modelToText(businessName, model) }).catch(() => {})}
+        accessibilityHint="Opens your phone's share menu with the model as text"
+        style={{ marginBottom: 10 }}
+      />
       <Button title="Regenerate model" icon="refresh" variant="secondary" onPress={onRegenerate} />
     </View>
   );

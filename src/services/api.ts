@@ -14,7 +14,6 @@ import { mockProducts }         from '../data/products';
 import { mockDestinations }     from '../data/destinations';
 import { mockEvents, eventFallbackImage } from '../data/events';
 import { formatEventDateLabel } from '../utils/eventDates';
-import { mockLearningResources } from '../data/business';
 import type { ContentService }  from './interfaces';
 import type { Story, Product, Destination, EventItem, LearningResource } from '../types';
 import type { ImageKey } from '../data/images';
@@ -183,7 +182,8 @@ const mockContentService: ContentService = {
   getProducts:        async () => mockProducts,
   getDestinations:    async () => mockDestinations,
   getEvents:          async () => mockEvents,
-  getLearningResources: async () => mockLearningResources,
+  // Lessons are written by the team in the admin dashboard; there are none offline.
+  getLearningResources: async () => [],
 };
 
 // ─── HTTP implementation ──────────────────────────────────────────────────────
@@ -274,8 +274,7 @@ export async function fetchEvent(id: string): Promise<EventItem | null> {
 
 export async function fetchLearningResource(id: string): Promise<LearningResource | null> {
   if (config.useMockData) {
-    const { mockLearningResources } = await import('../data/business');
-    return mockLearningResources.find((r) => r.id === id) ?? null;
+    return null;
   }
   try {
     return mapLearning(await api.get<ApiLearning>(`/learning/${id}`));
