@@ -105,7 +105,6 @@ export default function BusinessDashboardScreen() {
   useEffect(() => {
     if (tab !== 'orders' || !business) return;
     let alive = true;
-    setOrders((o) => ({ ...o, status: 'loading' }));
     fetchBusinessOrders()
       .then((r) => alive && setOrders({ status: 'ready', items: r.items, earningsRwf: r.stats.earningsRwf, newCount: r.stats.newCount }))
       .catch(() => alive && setOrders((o) => ({ ...o, status: 'error' })));
@@ -337,7 +336,10 @@ export default function BusinessDashboardScreen() {
                 <AppText variant="small" color={colors.muted} style={[styles.center, { marginBottom: 12 }]}>
                   Could not load your orders. Check your connection.
                 </AppText>
-                <Button title="Try again" icon="refresh" variant="secondary" onPress={() => setOrdersAttempt((a) => a + 1)} />
+                <Button title="Try again" icon="refresh" variant="secondary" onPress={() => {
+                  setOrders((o) => ({ ...o, status: 'loading' }));
+                  setOrdersAttempt((a) => a + 1);
+                }} />
               </View>
             ) : orders.items.length === 0 ? (
               <View style={styles.stateBox}>
