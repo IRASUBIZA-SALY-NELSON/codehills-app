@@ -12,7 +12,8 @@ import { api } from './apiClient';
 import { mockStories, getStoryById } from '../data/stories';
 import { mockProducts }         from '../data/products';
 import { mockDestinations }     from '../data/destinations';
-import { mockEvents }           from '../data/events';
+import { mockEvents, eventFallbackImage } from '../data/events';
+import { formatEventDateLabel } from '../utils/eventDates';
 import { mockLearningResources } from '../data/business';
 import type { ContentService }  from './interfaces';
 import type { Story, Product, Destination, EventItem, LearningResource } from '../types';
@@ -50,8 +51,12 @@ interface ApiDestination {
 
 interface ApiEvent {
   id: string; title: string; category: string; location: string; dateLabel: string;
-  startsAt?: string; endsAt?: string; summary: string; description: string;
-  imageKey?: string; imageUrl?: string; isDemo: boolean;
+  startsAt?: string | null; endsAt?: string | null; dateStatus?: EventItem['dateStatus'];
+  typicalMonth?: string | null; recurrence?: string | null; district?: string | null;
+  latitude?: number | null; longitude?: number | null; organizer?: string | null;
+  officialUrl?: string | null; ticketUrl?: string | null; isFree?: boolean | null;
+  opportunities?: string | null; sources?: string[]; summary: string; description: string;
+  imageKey?: string; imageUrl?: string; imageCredit?: EventItem['imageCredit']; isDemo: boolean;
 }
 
 interface ApiLearning {
@@ -133,11 +138,27 @@ function mapEvent(e: ApiEvent): EventItem {
     title: e.title,
     category: e.category as EventItem['category'],
     location: e.location,
-    dateLabel: e.dateLabel,
+    // Format on the device so labels match the rest of the app.
+    dateLabel: e.startsAt || e.recurrence || e.typicalMonth ? formatEventDateLabel(e) : e.dateLabel,
+    startsAt: e.startsAt ?? null,
+    endsAt: e.endsAt ?? null,
+    dateStatus: e.dateStatus ?? 'confirmed',
+    typicalMonth: e.typicalMonth ?? null,
+    recurrence: e.recurrence ?? null,
+    district: e.district ?? null,
+    latitude: e.latitude ?? null,
+    longitude: e.longitude ?? null,
+    organizer: e.organizer ?? null,
+    officialUrl: e.officialUrl ?? null,
+    ticketUrl: e.ticketUrl ?? null,
+    isFree: e.isFree ?? null,
+    opportunities: e.opportunities ?? null,
+    sources: e.sources ?? [],
     summary: e.summary,
     description: e.description,
-    image: (e.imageKey ?? 'festival') as ImageKey,
-    imageUrl: e.imageUrl,
+    image: (e.imageKey as ImageKey | undefined) ?? eventFallbackImage(e.category),
+    imageUrl: e.imageUrl ?? undefined,
+    imageCredit: e.imageCredit ?? null,
     isDemo: e.isDemo,
   };
 }

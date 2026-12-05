@@ -86,18 +86,41 @@ export interface Destination {
   isDemo: boolean;
 }
 
-export type EventCategory = 'Festival' | 'Coffee' | 'Culture';
+export type EventCategory = 'Festival' | 'Coffee' | 'Culture' | 'Holiday' | 'Business' | 'Sport' | 'Commemoration';
+
+/** confirmed by the organiser · recurring date (e.g. public holiday) · not announced yet */
+export type EventDateStatus = 'confirmed' | 'recurring' | 'tba';
 
 export interface EventItem {
   id: string;
   title: string;
   category: EventCategory;
+  /** Venue name, or "Nationwide" */
   location: string;
   dateLabel: string;
+  /** "YYYY-MM-DD" for all-day events (Kigali day), ISO date-time otherwise; null when TBA. */
+  startsAt?: string | null;
+  endsAt?: string | null;
+  dateStatus?: EventDateStatus;
+  /** For TBA events, e.g. "September" */
+  typicalMonth?: string | null;
+  /** For recurring events, e.g. "Every 1 July" */
+  recurrence?: string | null;
+  district?: string | null;
+  latitude?: number | null;
+  longitude?: number | null;
+  organizer?: string | null;
+  officialUrl?: string | null;
+  ticketUrl?: string | null;
+  isFree?: boolean | null;
+  /** Ideas for local businesses around the event. */
+  opportunities?: string | null;
+  sources?: string[];
   summary: string;
   description: string;
   image: ImageKey;
   imageUrl?: string;
+  imageCredit?: ImageCredit | null;
   isDemo: boolean;
 }
 

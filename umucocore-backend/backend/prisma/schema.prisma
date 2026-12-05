@@ -55,6 +55,18 @@ enum EventCategory {
   Festival
   Coffee
   Culture
+  Holiday
+  Business
+  Sport
+  Commemoration
+}
+
+/// How sure the date is: confirmed by the organiser, a recurring date
+/// (public holidays), or not announced yet.
+enum EventDateStatus {
+  confirmed
+  recurring
+  tba
 }
 
 enum OrderStatus {
@@ -214,17 +226,39 @@ model Destination {
 }
 
 model Event {
-  id          String        @id @default(cuid())
-  title       String
-  category    EventCategory
-  location    String
-  dateLabel   String
-  startsAt    DateTime?
-  endsAt      DateTime?
-  summary     String
-  description String
-  imageKey    String?
-  imageUrl    String?
+  id            String          @id @default(cuid())
+  title         String
+  category      EventCategory
+  /// Venue name, or "Nationwide"
+  location      String
+  dateLabel     String
+  startsAt      DateTime?
+  endsAt        DateTime?
+  /// Date-only event (no start time); startsAt/endsAt are midnight Kigali time
+  allDay        Boolean         @default(false)
+  dateStatus    EventDateStatus @default(confirmed)
+  /// For TBA events: the month it usually happens, e.g. "September"
+  typicalMonth  String?
+  /// For recurring events, e.g. "Every 1 July"
+  recurrence    String?
+  district      String?
+  latitude      Float?
+  longitude     Float?
+  organizer     String?
+  officialUrl   String?
+  ticketUrl     String?
+  isFree        Boolean?
+  /// Ideas for local businesses around the event (null for commemorations)
+  opportunities String?
+  sources       String[]        @default([])
+  summary       String
+  description   String
+  imageKey      String?
+  imageUrl      String?
+  imageAuthor     String?
+  imageLicense    String?
+  imageLicenseUrl String?
+  imageSourceUrl  String?
   isDemo      Boolean       @default(false)
   isPublished Boolean       @default(true)
   createdAt   DateTime      @default(now())
