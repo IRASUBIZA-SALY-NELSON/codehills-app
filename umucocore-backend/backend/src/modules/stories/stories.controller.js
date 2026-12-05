@@ -1,6 +1,7 @@
 import { prisma } from '../../config/database.js';
 import { asyncHandler, ok } from '../../utils/http.js';
 import { notFound } from '../../utils/errors.js';
+import { imageCreditOf } from '../../utils/credits.js';
 
 function formatStory(s) {
   return {
@@ -23,6 +24,8 @@ function formatStory(s) {
     relatedStoryIds: s.relatedStoryIds,
     xpReward: s.xpReward,
     sourceNote: s.sourceNote ?? null,
+    sources: Array.isArray(s.sources) ? s.sources : [],
+    imageCredit: imageCreditOf(s),
     isDemo: s.isDemo,
   };
 }

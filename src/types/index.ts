@@ -20,6 +20,9 @@ export interface Story {
   /** True while the content is sample text and not verified heritage material. */
   isDemo: boolean;
   sourceNote?: string;
+  /** Published sources the story is based on. */
+  sources?: { title: string; url: string }[];
+  imageCredit?: ImageCredit | null;
 }
 
 export type ProductCategory = 'Handicrafts' | 'Food & Drinks' | 'Art';

@@ -29,7 +29,8 @@ interface ApiStory {
   latitude?: number; longitude?: number; summary: string;
   contentSummary?: string; body: string[]; tags: string[]; gallery: string[];
   imageKey?: string; imageUrl?: string; relatedStoryIds: string[];
-  xpReward: number; sourceNote?: string; isDemo: boolean;
+  xpReward: number; sourceNote?: string; sources?: { title: string; url: string }[];
+  imageCredit?: Story['imageCredit']; isDemo: boolean;
 }
 
 interface ApiProduct {
@@ -82,6 +83,8 @@ function mapStory(s: ApiStory): Story {
     explorerCategory: s.explorerCategory,
     isDemo: s.isDemo,
     sourceNote: s.sourceNote,
+    sources: s.sources ?? [],
+    imageCredit: s.imageCredit ?? null,
   };
 }
 

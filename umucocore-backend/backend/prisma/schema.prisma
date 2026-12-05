@@ -179,6 +179,12 @@ model Story {
   relatedStoryIds  String[]
   xpReward         Int      @default(0)
   sourceNote       String?
+  /// [{ title, url }] the story is based on
+  sources          Json?
+  imageAuthor      String?
+  imageLicense     String?
+  imageLicenseUrl  String?
+  imageSourceUrl   String?
   isDemo           Boolean  @default(false)
   isPublished      Boolean  @default(true)
   createdAt        DateTime @default(now())
