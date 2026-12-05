@@ -11,7 +11,7 @@ import { useStories } from '../hooks/useResource';
 
 const TABS = ['Unlocked', 'Bookmarked'];
 
-/** Stories unlocked by (demo) orders and stories bookmarked by the user. */
+/** Stories unlocked by pre-orders and stories bookmarked by the user. */
 export default function MyStoriesScreen() {
   const navigation = useRootNav();
   const { data, toggleBookmark } = useApp();
@@ -55,7 +55,7 @@ export default function MyStoriesScreen() {
               title={tab === 'Unlocked' ? 'No unlocked stories yet' : 'No bookmarks yet'}
               message={
                 tab === 'Unlocked'
-                  ? 'Place a demo order in the shop to unlock a story.'
+                  ? 'Request a pre-order in the shop to unlock a story.'
                   : 'Bookmark a story to find it here.'
               }
               actionLabel={tab === 'Unlocked' ? 'Browse the shop' : 'Browse stories'}

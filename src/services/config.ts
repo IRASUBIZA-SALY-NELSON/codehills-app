@@ -34,11 +34,8 @@ export const config = {
   /** Public website that hosts the heritage content this app connects to. */
   contentWebsite: 'https://umucocore.rw/',
 
-  /** Demo checkout never takes money. Flip only when a real payment provider is integrated. */
-  paymentsEnabled: false,
-
   /** Flat shipping fee in RWF — also returned by the backend, kept here for display before order creation. */
-  demoShippingRwf: 2000,
+  shippingRwf: 2000,
 
   appVersionLabel: 'v1.0.0',
 } as const;

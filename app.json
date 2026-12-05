@@ -2,6 +2,7 @@
   "expo": {
     "name": "CodeHills",
     "slug": "codehills",
+    "owner": "hope120s-team",
     "scheme": "codehills",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -39,7 +40,7 @@
     ],
     "ios": {
       "supportsTablet": false,
-      "bundleIdentifier": "com.example.codehills"
+      "bundleIdentifier": "com.codehills.app"
     },
     "android": {
       "package": "com.codehills.app",

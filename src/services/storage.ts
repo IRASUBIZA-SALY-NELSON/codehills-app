@@ -36,7 +36,7 @@ export async function saveAppData(data: AppData): Promise<void> {
   try {
     await AsyncStorage.setItem(KEY, JSON.stringify(data));
   } catch {
-    // Persistence is best-effort for demo data.
+    // Saving is best-effort; the app keeps working from memory.
   }
 }
 

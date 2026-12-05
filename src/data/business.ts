@@ -1,13 +1,6 @@
-import type { DemoOrder, LearningResource } from '../types';
+import type { LearningResource } from '../types';
 
 export const businessCategories = ['Handicrafts', 'Food & Drinks', 'Art', 'Tourism experience', 'Other'];
-
-/** DEMONSTRATION orders shown on the business dashboard. They are not real customers. */
-export const demoBusinessOrders: DemoOrder[] = [
-  { id: 'demo-1001', customer: 'Sample customer A', item: 'Sample product', totalRwf: 12000, status: 'New' },
-  { id: 'demo-1002', customer: 'Sample customer B', item: 'Sample product', totalRwf: 8000, status: 'Preparing' },
-  { id: 'demo-1003', customer: 'Sample customer C', item: 'Sample product', totalRwf: 15000, status: 'Delivered' },
-];
 
 /** DEMONSTRATION learning resources. Real business-learning content will come from CodeHills. */
 export const mockLearningResources: LearningResource[] = [

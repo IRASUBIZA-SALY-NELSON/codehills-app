@@ -63,7 +63,7 @@ interface AppContextValue {
   saveBusiness: (input: Pick<BusinessProfile, 'name' | 'category' | 'description' | 'imageUri'>) => Promise<void>;
   addBusinessProduct: (name: string, priceRwf: number) => Promise<void>;
   removeBusinessProduct: (id: string) => Promise<void>;
-  resetDemoData: () => Promise<void>;
+  clearLocalData: () => Promise<void>;
 }
 
 const AppContext = createContext<AppContextValue | null>(null);
@@ -331,7 +331,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       const order = await orderService.createOrder({
         lines: current.cart,
         delivery,
-        shippingRwf: config.demoShippingRwf,
+        shippingRwf: config.shippingRwf,
         unlockedStoryIds: current.unlockedStories,
         idempotencyKey,
       });
@@ -409,7 +409,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   // ── Reset ─────────────────────────────────────────────────────────────────────
 
-  const resetDemoData = useCallback(async () => {
+  const clearLocalData = useCallback(async () => {
     await clearAppData();
     setData(defaultAppData);
   }, []);
@@ -427,7 +427,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       addToCart, setCartQuantity, removeFromCart,
       placeOrder, setLanguage,
       saveBusiness, addBusinessProduct, removeBusinessProduct,
-      resetDemoData,
+      clearLocalData,
     }),
     [
       ready, data, cartCount, cartSubtotal,
@@ -436,7 +436,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       addToCart, setCartQuantity, removeFromCart,
       placeOrder, setLanguage,
       saveBusiness, addBusinessProduct, removeBusinessProduct,
-      resetDemoData,
+      clearLocalData,
     ],
   );
 
