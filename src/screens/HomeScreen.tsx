@@ -100,7 +100,7 @@ export default function HomeScreen() {
 
   const name = firstName(data.user?.fullName);
   const featured = useMemo(() => stories.data.slice(0, 6), [stories.data]);
-  const recommended = useMemo(() => products.data.slice(0, 6), [products.data]);
+  const recommended = useMemo(() => products.data.filter((p) => p.id.startsWith('shop-')), [products.data]);
 
   // Search across stories, products and places
   const q = query.trim().toLowerCase();

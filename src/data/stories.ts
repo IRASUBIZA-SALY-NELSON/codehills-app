@@ -51,12 +51,12 @@ const rawStories: RawStory[] = [
 // ─── Bundled fallback images (used when the remote URL fails) ─────────────────
 
 const FALLBACK_IMAGE: Record<string, ImageKey> = {
-  'gihanga-ngomijana': 'hills',
-  nyirarucyaba: 'hills',
-  'ruganzu-ii-ndoli': 'volcanoes',
-  'kigeli-iv-rwabugiri': 'lakeKivu',
-  ryangombe: 'volcanoes',
-  'inanga-mazimpaka': 'festival',
+  'gihanga-ngomijana': 'storyGihanga',
+  nyirarucyaba: 'storyNyirarucyaba',
+  'ruganzu-ii-ndoli': 'storyRuganzu',
+  'kigeli-iv-rwabugiri': 'storyKigeli',
+  ryangombe: 'storyRyangombe',
+  'inanga-mazimpaka': 'storyInanga',
 };
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
