@@ -283,11 +283,8 @@ const products = [
 ];
 
 // ─── Learning resources ───────────────────────────────────────
-const learningResources = [
-  { id: 'l-start', title: 'Getting started', summary: 'First steps for a small craft or food business.', body: JSON.stringify(['Sample lesson text. The real business-learning material will be provided by the CodeHills team.', 'Topics planned for this section could include naming your business, choosing products and setting a fair price.']), sortOrder: 1, isDemo: true },
-  { id: 'l-photos', title: 'Showing your products', summary: 'Simple ideas for presenting products well.', body: JSON.stringify(['Sample lesson text. Real guidance on product photography and descriptions will be added later.']), sortOrder: 2, isDemo: true },
-  { id: 'l-stories', title: 'Telling your story', summary: 'Why the story behind a product matters.', body: JSON.stringify(['Sample lesson text. This section will explain how product stories can be linked to cultural stories in the app.']), sortOrder: 3, isDemo: true },
-];
+// Lessons are written by the team in the admin dashboard. The old sample lessons are hidden.
+const DEMO_LEARNING_IDS = ['l-start', 'l-photos', 'l-stories'];
 
 // ─── Admin dashboard account ───────────────────────────────────
 // Override with ADMIN_EMAIL / ADMIN_PASSWORD before running the seed.
@@ -358,10 +355,8 @@ async function main() {
   console.log(`  ✓ ${products.length} products`);
 
   // Learning resources
-  for (const l of learningResources) {
-    await prisma.learningResource.upsert({ where: { id: l.id }, update: l, create: l });
-  }
-  console.log(`  ✓ ${learningResources.length} learning resources`);
+  const hiddenLessons = await prisma.learningResource.updateMany({ where: { id: { in: DEMO_LEARNING_IDS } }, data: { isPublished: false } });
+  console.log(`  ✓ ${hiddenLessons.count} sample learning resources unpublished`);
 
   // Admin account for the web dashboard
   await seedAdmin();

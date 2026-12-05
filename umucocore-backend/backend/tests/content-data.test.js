@@ -126,3 +126,25 @@ describe('content data: stories', () => {
     }
   });
 });
+
+describe('content data: business toolkit', () => {
+  const DOCS = new URL('../../../docs/content-sources/business.json', import.meta.url);
+  const app = existsSync(APP_COPY) ? load(new URL('business.json', APP_COPY)) : null;
+
+  it('matches the researched source file', { skip: !app || !existsSync(DOCS) }, () => {
+    const docs = load(DOCS);
+    for (const key of ['checklist', 'taxFacts', 'financing', 'culture']) assert.deepEqual(app[key], docs[key], key);
+  });
+
+  it('every item has a unique id and https sources', { skip: !app }, () => {
+    for (const key of ['checklist', 'taxFacts', 'financing', 'culture']) {
+      const items = app[key];
+      assert.ok(items.length > 0, `${key} is empty`);
+      assert.equal(new Set(items.map((i) => i.id)).size, items.length, `${key}: duplicate id`);
+      for (const i of items) {
+        assert.ok(i.sources.length > 0 && i.sources.every(isUrl), `${i.id}: sources`);
+        if (i.url) assert.ok(isUrl(i.url), `${i.id}: url`);
+      }
+    }
+  });
+});
