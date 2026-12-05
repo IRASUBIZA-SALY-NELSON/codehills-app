@@ -120,6 +120,7 @@ export default function EventsScreen() {
                     accessibilityRole="button"
                     accessibilityState={{ expanded: panelOpen }}
                     accessibilityLabel={`Filters${extraFilters ? `, ${extraFilters} active` : ''}`}
+                    hitSlop={{ top: 4, bottom: 4 }}
                     style={styles.filterBtn}
                   >
                     <Ionicons name="options-outline" size={16} color={colors.chocolate} />

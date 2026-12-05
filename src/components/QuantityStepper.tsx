@@ -14,22 +14,35 @@ interface Props {
 
 export function QuantityStepper({ value, onChange, min = 1, max = 99, compact = false }: Props) {
   const size = compact ? 28 : 36;
+  // Keeps the touch area at least 44 points even when the circle is smaller.
+  const slop = Math.max(0, (44 - size) / 2);
   return (
     <View style={styles.row}>
       <Pressable
         onPress={() => onChange(Math.max(min, value - 1))}
         disabled={value <= min}
+        hitSlop={slop}
+        accessibilityState={{ disabled: value <= min }}
+        accessibilityRole="button"
         accessibilityLabel="Decrease quantity"
         style={[styles.btn, { width: size, height: size, borderRadius: size / 2 }, value <= min && styles.off]}
       >
         <Ionicons name="remove" size={16} color={colors.chocolate} />
       </Pressable>
-      <AppText variant="subheading" style={[styles.value, { minWidth: compact ? 26 : 34 }]}>
+      <AppText
+        variant="subheading"
+        style={[styles.value, { minWidth: compact ? 26 : 34 }]}
+        accessibilityLabel={`Quantity ${value}`}
+        accessibilityLiveRegion="polite"
+      >
         {value}
       </AppText>
       <Pressable
         onPress={() => onChange(Math.min(max, value + 1))}
         disabled={value >= max}
+        hitSlop={slop}
+        accessibilityState={{ disabled: value >= max }}
+        accessibilityRole="button"
         accessibilityLabel="Increase quantity"
         style={[styles.btn, { width: size, height: size, borderRadius: size / 2 }, value >= max && styles.off]}
       >
