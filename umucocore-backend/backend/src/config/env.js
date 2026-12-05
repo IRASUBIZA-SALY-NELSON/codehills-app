@@ -16,7 +16,7 @@ const schema = z.object({
   SUPABASE_BUCKET_PREFIX: z.string().default('umucocore'),
   MAX_UPLOAD_MB: z.coerce.number().default(5),
   GEMINI_API_KEY: z.string().optional(),
-  GEMINI_MODEL: z.string().default('gemini-1.5-flash'),
+  GEMINI_MODEL: z.string().default('gemini-2.5-flash'),
   PAYMENT_WEBHOOK_SECRET: z.string().optional(),
   SUPPORT_EMAIL: z.string().email().optional(),
   // Outgoing email (pre-order notifications). Gmail: smtp.gmail.com, port 465, an App Password.

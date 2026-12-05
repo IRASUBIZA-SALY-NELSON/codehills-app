@@ -16,7 +16,7 @@ import { useRootNav } from '../hooks/useRootNav';
 import { useApp } from '../hooks/AppContext';
 import { useToast } from '../hooks/ToastContext';
 import { validateRequired } from '../utils/validation';
-import { generateBusinessDescription } from '../services/gemini';
+import { generateBusinessDescription } from '../services/businessAi';
 import type { RootStackParamList } from '../navigation/types';
 
 const TOTAL = 3;
