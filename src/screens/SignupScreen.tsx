@@ -25,9 +25,10 @@ import { useApp } from '../hooks/AppContext';
 import { hasErrors, validateContact, validatePassword, validateRequired } from '../utils/validation';
 import { useGoogleSignIn } from '../services/googleAuth';
 import { authService } from '../services/auth';
+import { images } from '../data/images';
 
 /**
- * ASSETS (assets/images, replace with your own using the same file name):
+ * ASSETS:
  *  - hills.jpg   landscape photo behind the top of the screen
  *
  * The Google "G" and the imigongo strip are inline SVG (react-native-svg).
@@ -36,7 +37,6 @@ import { authService } from '../services/auth';
  *  title 21 / subtitle 13 · card margin 20, radius 18 · fields 42 high, 9 gap
  *  Sign Up button 44 high · Google button 44 high · imigongo strip 28 high
  */
-const HILLS = require('../../assets/images/hills.jpg');
 
 const PHOTO_HEIGHT = 340;
 const CARD_MARGIN = 20;
@@ -207,7 +207,7 @@ export default function SignupScreen() {
     <View style={styles.root}>
       {/* Landscape photo that darkens into the page colour */}
       <View style={[styles.photo, { height: PHOTO_HEIGHT }]}>
-        <Image source={HILLS} style={StyleSheet.absoluteFill} contentFit="cover" />
+        <Image source={images.hills} style={StyleSheet.absoluteFill} contentFit="cover" />
         <LinearGradient
           colors={['rgba(43,33,27,0)', 'rgba(43,33,27,0.15)', 'rgba(43,33,27,0.82)', colors.darkBrown]}
           locations={[0, 0.4, 0.78, 1]}
@@ -304,7 +304,7 @@ export default function SignupScreen() {
                   </Pressable>
                 </View>
 
-                <AppText style={styles.demo}>Demo sign-up: no real account is created or verified.</AppText>
+                
               </View>
 
               {/* Imigongo strip along the bottom edge of the card */}

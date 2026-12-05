@@ -1,0 +1,38 @@
+# Dependencies
+node_modules/
+
+# Expo build/cache output
+.expo/
+dist/
+web-build/
+expo-env.d.ts
+
+# Native directories are generated through Continuous Native Generation.
+/ios
+/android
+.kotlin/
+
+# Local credentials and configuration. Set required build values in Expo
+# Services environments instead of uploading this file.
+.env
+.env.local
+.env*.local
+*.jks
+*.p8
+*.p12
+*.key
+*.mobileprovision
+*.pem
+
+# Development-only files
+.metro-health-check*
+npm-debug.*
+yarn-debug.*
+yarn-error.*
+.DS_Store
+*.orig.*
+*.tsbuildinfo
+
+# Separate applications/services: never part of the mobile app archive.
+/admin-dashboard
+/umucocore-backend

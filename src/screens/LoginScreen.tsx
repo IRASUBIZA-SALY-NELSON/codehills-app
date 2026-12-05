@@ -25,15 +25,15 @@ import { useRootNav } from '../hooks/useRootNav';
 import { useApp } from '../hooks/AppContext';
 import { hasErrors, validateContact, validatePassword } from '../utils/validation';
 import { useGoogleSignIn } from '../services/googleAuth';
+import { images } from '../data/images';
 
 /**
- * ASSETS (assets/images, same file names):
+ * ASSETS:
  *  - login_bg.jpg   sunrise over the hills photo (the full-bleed picture behind the top)
  *  - logo.png       used by <Logo /> (shared with other screens)
  *
  * The Google "G", the wavy sheet edges and the imigongo strips are all inline SVG.
  */
-const LOGIN_BG = require('../../assets/images/login_bg.jpg');
 
 const SIDE_PADDING = 26;
 const FIELD_HEIGHT = 46;
@@ -209,7 +209,7 @@ export default function LoginScreen() {
     <View style={styles.root}>
       {/* Full-bleed sunrise photo */}
       <View style={[styles.photo, { height: photoHeight }]}>
-        <Image source={LOGIN_BG} style={StyleSheet.absoluteFill} contentFit="cover" />
+        <Image source={images.loginBg} style={StyleSheet.absoluteFill} contentFit="cover" />
       </View>
 
       {/* Logo + wordmark on the photo */}
