@@ -91,7 +91,7 @@ export default function CartScreen() {
   // visible even after placeOrder clears the cart.
   const [frozenSubtotal, setFrozenSubtotal] = useState<number | null>(null);
   const displaySubtotal = frozenSubtotal ?? cartSubtotal;
-  const displayShipping = items.length > 0 || frozenSubtotal != null ? config.demoShippingRwf : 0;
+  const displayShipping = items.length > 0 || frozenSubtotal != null ? config.shippingRwf : 0;
   const displayTotal = displaySubtotal + displayShipping;
 
   // Two cards always fill the list area exactly. Extra items scroll.

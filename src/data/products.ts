@@ -1,8 +1,8 @@
 import type { Product, ProductCategory } from '../types';
 
 /**
- * DEMONSTRATION PRODUCTS. Names, prices and artisans are sample data only.
- * Replace with the real product catalogue through src/services/api.ts.
+ * Bundled product catalogue, used when no API is configured.
+ * Release builds load the live catalogue from the backend (src/services/api.ts).
  */
 export const productCategories: ProductCategory[] = ['Handicrafts', 'Food & Drinks', 'Art'];
 

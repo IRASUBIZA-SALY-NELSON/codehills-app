@@ -71,11 +71,6 @@ export default function ProfileScreen() {
             <AppText variant="small" color={colors.muted} numberOfLines={1}>
               {user ? user.contact : 'You are browsing without an account'}
             </AppText>
-            {user?.isDemo && (
-              <AppText variant="caption" color={colors.caramel} style={{ marginTop: 2 }}>
-                Demo account
-              </AppText>
-            )}
           </View>
         </View>
 

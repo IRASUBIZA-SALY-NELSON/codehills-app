@@ -204,7 +204,7 @@ export interface BusinessProfile {
   products: BusinessProduct[];
 }
 
-export interface DemoOrder {
+export interface BusinessOrder {
   id: string;
   customer: string;
   item: string;

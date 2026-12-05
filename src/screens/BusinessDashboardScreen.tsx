@@ -11,7 +11,7 @@ import { Chip } from '../components/Chip';
 import { TextField } from '../components/TextField';
 import { EmptyState } from '../components/StateViews';
 import { colors, radius, shadow } from '../theme';
-import { demoBusinessOrders } from '../data/business';
+import { fetchBusinessOrders } from '../services/business';
 import { useRootNav } from '../hooks/useRootNav';
 import { useApp } from '../hooks/AppContext';
 import { useLearningResources } from '../hooks/useResource';
@@ -24,6 +24,7 @@ import {
   type BusinessPlan,
 } from '../services/businessAi';
 import type { RootStackParamList } from '../navigation/types';
+import type { BusinessOrder } from '../types';
 
 /* -------------------------------------------------------------------------- */
 /* Async AI state                                                              */
@@ -96,6 +97,23 @@ export default function BusinessDashboardScreen() {
 
   const business = data.business;
 
+  // Orders customers placed for this business; loaded when the tab is opened.
+  const [orders, setOrders] = useState<{ status: 'idle' | 'loading' | 'error' | 'ready'; items: BusinessOrder[]; earningsRwf: number; newCount: number }>(
+    { status: 'idle', items: [], earningsRwf: 0, newCount: 0 },
+  );
+  const [ordersAttempt, setOrdersAttempt] = useState(0);
+  useEffect(() => {
+    if (tab !== 'orders' || !business) return;
+    let alive = true;
+    setOrders((o) => ({ ...o, status: 'loading' }));
+    fetchBusinessOrders()
+      .then((r) => alive && setOrders({ status: 'ready', items: r.items, earningsRwf: r.stats.earningsRwf, newCount: r.stats.newCount }))
+      .catch(() => alive && setOrders((o) => ({ ...o, status: 'error' })));
+    return () => {
+      alive = false;
+    };
+  }, [tab, business, ordersAttempt]);
+
   // Generate the business plan as soon as we know the business.
   useEffect(() => {
     if (!business) return;
@@ -148,8 +166,6 @@ export default function BusinessDashboardScreen() {
       </Screen>
     );
   }
-
-  const demoEarnings = demoBusinessOrders.reduce((n, o) => n + o.totalRwf, 0);
 
   const addProduct = () => {
     const next = {
@@ -309,24 +325,42 @@ export default function BusinessDashboardScreen() {
         {tab === 'orders' && (
           <View>
             <View style={styles.stats}>
-              <Stat label="Orders" value={String(demoBusinessOrders.length)} />
-              <Stat label="Earnings" value={formatRwf(demoEarnings)} />
-              <Stat label="Story rewards" value={String(demoBusinessOrders.length)} />
+              <Stat label="Orders" value={String(orders.items.length)} />
+              <Stat label="Earnings" value={formatRwf(orders.earningsRwf)} />
+              <Stat label="New" value={String(orders.newCount)} />
             </View>
             <SectionTitle>Orders</SectionTitle>
-            {demoBusinessOrders.map((o) => (
-              <View key={o.id} style={styles.rowCard}>
-                <View style={{ flex: 1 }}>
-                  <AppText variant="subheading">{o.customer}</AppText>
-                  <AppText variant="small" color={colors.muted}>{o.item} · {formatRwf(o.totalRwf)}</AppText>
-                </View>
-                <View style={styles.status}>
-                  <AppText variant="caption" color={colors.chocolate} style={{ fontFamily: 'Outfit_700Bold' }}>
-                    {o.status}
-                  </AppText>
-                </View>
+            {orders.status === 'loading' || orders.status === 'idle' ? (
+              <ActivityIndicator color={colors.caramel} style={{ marginTop: 20 }} />
+            ) : orders.status === 'error' ? (
+              <View style={styles.stateBox}>
+                <AppText variant="small" color={colors.muted} style={[styles.center, { marginBottom: 12 }]}>
+                  Could not load your orders. Check your connection.
+                </AppText>
+                <Button title="Try again" icon="refresh" variant="secondary" onPress={() => setOrdersAttempt((a) => a + 1)} />
               </View>
-            ))}
+            ) : orders.items.length === 0 ? (
+              <View style={styles.stateBox}>
+                <Ionicons name="receipt-outline" size={30} color={colors.muted} />
+                <AppText variant="small" color={colors.muted} style={[styles.center, { marginTop: 8 }]}>
+                  No orders yet. When customers order your products, they will appear here.
+                </AppText>
+              </View>
+            ) : (
+              orders.items.map((o) => (
+                <View key={o.id} style={styles.rowCard}>
+                  <View style={{ flex: 1 }}>
+                    <AppText variant="subheading">{o.customer}</AppText>
+                    <AppText variant="small" color={colors.muted}>{o.item} · {formatRwf(o.totalRwf)}</AppText>
+                  </View>
+                  <View style={styles.status}>
+                    <AppText variant="caption" color={colors.chocolate} style={{ fontFamily: 'Outfit_700Bold' }}>
+                      {o.status}
+                    </AppText>
+                  </View>
+                </View>
+              ))
+            )}
           </View>
         )}
 

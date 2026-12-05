@@ -8,7 +8,7 @@ export const totalRewardStories = (): number => mockStories.length;
  * Picks the story unlocked by an order: first the story linked to a purchased product that the user
  * has not unlocked yet (but only if that ID exists in the story library), then any story not
  * unlocked yet. Returns null when everything is unlocked.
- * This is a DEMO rule; a verified rule must be enforced server-side once orders are real.
+ * Used for orders placed without a server; the backend applies the same rule (orders.service.js).
  */
 export function pickRewardStory(lines: CartItem[], unlocked: string[]): string | null {
   const storyIds = new Set(mockStories.map((s) => s.id));

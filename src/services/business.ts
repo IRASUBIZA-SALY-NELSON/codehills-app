@@ -5,7 +5,7 @@
  */
 import { config } from './config';
 import { api } from './apiClient';
-import type { BusinessProfile, BusinessProduct, DemoOrder } from '../types';
+import type { BusinessProfile, BusinessProduct, BusinessOrder } from '../types';
 
 // ─── Response shapes ──────────────────────────────────────────────────────────
 
@@ -32,7 +32,7 @@ function mapBusiness(b: ApiBusiness): BusinessProfile {
   };
 }
 
-function mapBusinessOrder(o: ApiBusinessOrder): DemoOrder {
+function mapBusinessOrder(o: ApiBusinessOrder): BusinessOrder {
   return {
     id: o.id,
     customer: o.customerName,
@@ -86,15 +86,11 @@ export async function removeBusinessProduct(id: string): Promise<void> {
 // ─── Business orders ──────────────────────────────────────────────────────────
 
 export async function fetchBusinessOrders(): Promise<{
-  items: DemoOrder[];
+  items: BusinessOrder[];
   stats: { total: number; earningsRwf: number; newCount: number };
 }> {
   if (config.useMockData) {
-    const { demoBusinessOrders } = await import('../data/business');
-    return {
-      items: demoBusinessOrders,
-      stats: { total: demoBusinessOrders.length, earningsRwf: 0, newCount: 1 },
-    };
+    return { items: [], stats: { total: 0, earningsRwf: 0, newCount: 0 } };
   }
   const res = await api.get<{
     items: ApiBusinessOrder[];

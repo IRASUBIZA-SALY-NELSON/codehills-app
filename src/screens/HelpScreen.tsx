@@ -15,9 +15,9 @@ const FAQ = [
   { q: 'Are the stories verified?', a: 'Stories, events and places come from CodeHills content. More verified content is added regularly.' },
 ];
 
-/** Basic help with a way to reset the local demo data. */
+/** Answers to common questions, and a way to clear the data saved on this device. */
 export default function HelpScreen() {
-  const { resetDemoData } = useApp();
+  const { clearLocalData } = useApp();
   const navigation = useRootNav();
 
   const reset = () =>
@@ -27,7 +27,7 @@ export default function HelpScreen() {
         text: 'Clear',
         style: 'destructive',
         onPress: async () => {
-          await resetDemoData();
+          await clearLocalData();
           navigation.reset({ index: 0, routes: [{ name: 'Landing' }] });
         },
       },

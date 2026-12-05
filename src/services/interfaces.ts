@@ -41,17 +41,6 @@ export interface OrderService {
   createOrder(input: CreateOrderInput): Promise<Order>;
 }
 
-export interface PaymentResult {
-  /** `demo_no_payment` means nothing was charged. Only a real provider may return `paid`. */
-  status: 'demo_no_payment' | 'paid' | 'failed';
-  verified: boolean;
-  reference?: string;
-}
-
-export interface PaymentService {
-  pay(amountRwf: number, orderId: string): Promise<PaymentResult>;
-}
-
 export class NotConfiguredError extends Error {
   constructor(what: string) {
     super(`${what} is not connected yet. Configure src/services/config.ts and implement the HTTP service.`);
