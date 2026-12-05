@@ -25,6 +25,7 @@ export type RootStackParamList = {
   OrderConfirmation: { orderId: string; justPlaced?: boolean };
   DestinationDetails: { destinationId: string };
   EventDetails: { eventId: string };
+  CultureVideos: undefined;
   StartBusiness: undefined;
   CreateBusiness: { mode?: 'create' | 'edit'; materials?: string[] } | undefined;
   BusinessDashboard: { materials?: string[] } | undefined;

@@ -5,6 +5,8 @@ import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AppText } from '../components/AppText';
+import { cultureVideos, videoThumbnail } from '../data/videos';
+import { openVideo } from '../components/VideoCard';
 import { SmartImage } from '../components/SmartImage';
 import { LoadingState, ErrorState } from '../components/StateViews';
 import { images, ImageKey } from '../data/images';
@@ -273,6 +275,22 @@ export default function HomeScreen() {
                 ))}
               </ScrollView>
             )}
+
+            {/* Culture videos (open on YouTube) */}
+            <SectionTitle title="Watch" onSeeAll={() => navigation.navigate('CultureVideos')} />
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.hList}>
+              {cultureVideos.slice(0, 6).map((v) => (
+                <PosterCard
+                  key={v.id}
+                  imageKey="dance"
+                  uri={videoThumbnail(v)}
+                  title={v.title}
+                  subtitle={`${v.channel} · ${v.durationLabel}`}
+                  cta="Watch"
+                  onPress={() => openVideo(v)}
+                />
+              ))}
+            </ScrollView>
 
             {/* Recommended products */}
             <SectionTitle title="Recommended" onSeeAll={() => navigation.navigate('Main', { screen: 'Shop' })} />

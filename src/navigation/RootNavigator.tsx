@@ -13,6 +13,7 @@ import RewardScreen from '../screens/RewardScreen';
 import OrderConfirmationScreen from '../screens/OrderConfirmationScreen';
 import DestinationDetailsScreen from '../screens/DestinationDetailsScreen';
 import EventDetailsScreen from '../screens/EventDetailsScreen';
+import CultureVideosScreen from '../screens/CultureVideosScreen';
 import StartBusinessScreen from '../screens/StartBusinessScreen';
 import CreateBusinessScreen from '../screens/CreateBusinessScreen';
 import BusinessDashboardScreen from '../screens/BusinessDashboardScreen';
@@ -49,6 +50,7 @@ export default function RootNavigator({ signedIn }: { signedIn: boolean }) {
       <Stack.Screen name="OrderConfirmation" component={OrderConfirmationScreen} />
       <Stack.Screen name="DestinationDetails" component={DestinationDetailsScreen} />
       <Stack.Screen name="EventDetails" component={EventDetailsScreen} />
+      <Stack.Screen name="CultureVideos" component={CultureVideosScreen} />
       <Stack.Screen name="StartBusiness" component={StartBusinessScreen} />
       <Stack.Screen name="CreateBusiness" component={CreateBusinessScreen} />
       <Stack.Screen name="BusinessDashboard" component={BusinessDashboardScreen} />
