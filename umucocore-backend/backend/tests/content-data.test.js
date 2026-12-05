@@ -11,6 +11,9 @@ const APP_COPY = new URL('../../../src/data/content/', import.meta.url);
 // Rwanda's bounding box, with a small margin.
 const inRwanda = (lat, lng) => lat > -2.9 && lat < -1.0 && lng > 28.8 && lng < 31.0;
 const isUrl = (u) => typeof u === 'string' && /^https:\/\//.test(u);
+const DISTRICTS = new Set(('Gasabo Kicukiro Nyarugenge Bugesera Gatsibo Kayonza Kirehe Ngoma Nyagatare Rwamagana ' +
+  'Burera Gakenke Gicumbi Musanze Rulindo Gisagara Huye Kamonyi Muhanga Nyamagabe Nyanza Nyaruguru Ruhango ' +
+  'Karongi Ngororero Nyabihu Nyamasheke Rubavu Rusizi Rutsiro').split(' '));
 const OPEN_LICENSES = /^(CC0|CC BY(-SA)? \d\.\d|Public domain)/i;
 
 function checkImage(item) {
@@ -33,6 +36,7 @@ describe('content data: places', () => {
     for (const p of places) {
       assert.ok(['Nature', 'Lakes', 'Culture', 'City'].includes(p.category), `${p.id}: category`);
       assert.ok(inRwanda(p.latitude, p.longitude), `${p.id}: coordinates`);
+      assert.ok(DISTRICTS.has(p.district), `${p.id}: district "${p.district}"`);
       assert.ok(p.summary && p.description, `${p.id}: text`);
     }
   });
@@ -42,5 +46,66 @@ describe('content data: places', () => {
       assert.ok(p.factSources.length > 0 && p.factSources.every(isUrl), `${p.id}: sources`);
       checkImage(p);
     }
+  });
+});
+
+describe('content data: events', () => {
+  const events = load('../prisma/data/events.json');
+  const CATEGORIES = ['Festival', 'Coffee', 'Culture', 'Holiday', 'Business', 'Sport', 'Commemoration'];
+
+  it('matches the copy bundled in the app', { skip: !existsSync(APP_COPY) }, () => {
+    assert.deepEqual(load(new URL('events.json', APP_COPY)), events);
+  });
+
+  it('has unique ids, known categories and consistent dates', () => {
+    assert.equal(new Set(events.map((e) => e.id)).size, events.length);
+    for (const e of events) {
+      assert.ok(CATEGORIES.includes(e.category), `${e.id}: category`);
+      assert.ok(['confirmed', 'recurring', 'tba'].includes(e.dateStatus), `${e.id}: dateStatus`);
+      if (e.dateStatus === 'tba') assert.equal(e.startDate, null, `${e.id}: tba has no date`);
+      if (e.dateStatus === 'confirmed') assert.ok(e.startDate, `${e.id}: confirmed has a date`);
+      if (e.startDate && e.endDate) assert.ok(new Date(e.endDate) >= new Date(e.startDate.slice(0, 10)), `${e.id}: end after start`);
+      if (e.startDate) {
+        const y = Number(e.startDate.slice(0, 4));
+        assert.ok(y === 2026 || y === 2027, `${e.id}: within Dec 2026 – Dec 2027`);
+      }
+      if (e.latitude != null) assert.ok(inRwanda(e.latitude, e.longitude), `${e.id}: coordinates`);
+      if (e.district != null) assert.ok(DISTRICTS.has(e.district), `${e.id}: district "${e.district}"`);
+    }
+  });
+
+  it('cites sources and credits every photo', () => {
+    for (const e of events) {
+      assert.ok(e.sources.length > 0 && e.sources.every(isUrl), `${e.id}: sources`);
+      checkImage(e);
+    }
+  });
+
+  it('presents commemorations without business opportunities', () => {
+    for (const e of events.filter((x) => x.category === 'Commemoration')) {
+      assert.equal(e.opportunities, null, `${e.id}: no commercial angle`);
+    }
+  });
+});
+
+describe('event date helpers', async () => {
+  const { makeDateLabel, parseEventInput, eventDateOut } = await import('../src/utils/eventDates.js');
+
+  it('keeps all-day events on their Kigali day', () => {
+    const { date, dateOnly } = parseEventInput('2027-07-01');
+    assert.equal(dateOnly, true);
+    assert.equal(date.toISOString(), '2027-06-30T22:00:00.000Z');
+    assert.equal(eventDateOut(date, true), '2027-07-01');
+  });
+
+  it('builds readable labels', () => {
+    const range = { startsAt: parseEventInput('2027-02-19').date, endsAt: parseEventInput('2027-02-28').date, allDay: true };
+    assert.equal(makeDateLabel(range), '19 Feb – 28 Feb 2027');
+    assert.equal(makeDateLabel({ startsAt: parseEventInput('2026-12-20T18:00:00+02:00').date, allDay: false }), '20 Dec 2026, 18:00');
+    assert.equal(makeDateLabel({ startsAt: null, typicalMonth: 'September' }), 'Date to be announced (usually September)');
+  });
+
+  it('rejects invalid dates', () => {
+    assert.throws(() => parseEventInput('2027-13-45'));
   });
 });

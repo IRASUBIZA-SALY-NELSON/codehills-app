@@ -2,11 +2,13 @@ import { prisma } from '../../config/database.js';
 import { asyncHandler, ok, created } from '../../utils/http.js';
 import { badRequest, notFound } from '../../utils/errors.js';
 import { pagination } from './admin.controller.js';
+import { eventDateOut, makeDateLabel, parseEventInput } from '../../utils/eventDates.js';
 
 // ─── Coercion helpers ─────────────────────────────────────────
 
 const DESTINATION_CATEGORIES = ['Nature', 'Lakes', 'Culture', 'City'];
-const EVENT_CATEGORIES = ['Festival', 'Coffee', 'Culture'];
+const EVENT_CATEGORIES = ['Festival', 'Coffee', 'Culture', 'Holiday', 'Business', 'Sport', 'Commemoration'];
+const EVENT_DATE_STATUSES = ['confirmed', 'recurring', 'tba'];
 const PRODUCT_CATEGORY_DB = {
   Handicrafts: 'Handicrafts',
   'Food & Drinks': 'FoodAndDrinks',
@@ -146,6 +148,25 @@ const formatEventRow = (e) => ({
   category: e.category,
   location: e.location,
   dateLabel: e.dateLabel,
+  startsAt: eventDateOut(e.startsAt, e.allDay),
+  endsAt: eventDateOut(e.endsAt, e.allDay),
+  allDay: e.allDay ?? false,
+  dateStatus: e.dateStatus ?? 'confirmed',
+  typicalMonth: e.typicalMonth ?? null,
+  recurrence: e.recurrence ?? null,
+  district: e.district ?? null,
+  latitude: e.latitude ?? null,
+  longitude: e.longitude ?? null,
+  organizer: e.organizer ?? null,
+  officialUrl: e.officialUrl ?? null,
+  ticketUrl: e.ticketUrl ?? null,
+  isFree: e.isFree ?? null,
+  opportunities: e.opportunities ?? null,
+  sources: e.sources ?? [],
+  imageAuthor: e.imageAuthor ?? null,
+  imageLicense: e.imageLicense ?? null,
+  imageLicenseUrl: e.imageLicenseUrl ?? null,
+  imageSourceUrl: e.imageSourceUrl ?? null,
   summary: e.summary,
   description: e.description,
   imageKey: e.imageKey ?? null,
@@ -267,18 +288,55 @@ const destinationWrite = (body, { create }) => {
   return data;
 };
 
+/** Accepts "YYYY-MM-DD" (all-day, Kigali) or an ISO date-time; null clears the date. */
+const toEventDate = (v, field) => {
+  if (v === undefined) return undefined;
+  if (v === null || v === '') return { date: null, dateOnly: false };
+  try {
+    return parseEventInput(String(v));
+  } catch {
+    throw badRequest(`${field} must be YYYY-MM-DD or an ISO date-time`, 'INVALID_DATE');
+  }
+};
+
 const eventWrite = (body, { create }) => {
+  const start = toEventDate(body.startsAt, 'startsAt');
+  const end = toEventDate(body.endsAt, 'endsAt');
   const data = dropUndefined({
     title: toStr(body.title),
     category: toEnum(body.category, EVENT_CATEGORIES, 'category'),
     location: toStr(body.location),
     dateLabel: toStr(body.dateLabel),
+    startsAt: start?.date,
+    endsAt: end?.date,
+    allDay: start ? start.dateOnly : undefined,
+    dateStatus: toEnum(body.dateStatus, EVENT_DATE_STATUSES, 'dateStatus'),
+    typicalMonth: toNullableStr(body.typicalMonth),
+    recurrence: toNullableStr(body.recurrence),
+    district: toNullableStr(body.district),
+    latitude: body.latitude === null ? null : toFloat(body.latitude, 'latitude'),
+    longitude: body.longitude === null ? null : toFloat(body.longitude, 'longitude'),
+    organizer: toNullableStr(body.organizer),
+    officialUrl: toNullableStr(body.officialUrl),
+    ticketUrl: toNullableStr(body.ticketUrl),
+    isFree: body.isFree === null ? null : toBool(body.isFree, 'isFree'),
+    opportunities: toNullableStr(body.opportunities),
+    sources: toStringArray(body.sources, 'sources'),
     summary: toStr(body.summary),
     description: toStr(body.description),
     imageKey: toNullableStr(body.imageKey),
     imageUrl: toNullableStr(body.imageUrl),
+    imageAuthor: toNullableStr(body.imageAuthor),
+    imageLicense: toNullableStr(body.imageLicense),
+    imageLicenseUrl: toNullableStr(body.imageLicenseUrl),
+    imageSourceUrl: toNullableStr(body.imageSourceUrl),
     isPublished: toBool(body.isPublished, 'isPublished'),
   });
+  if (end?.date && start?.date && end.date < start.date) {
+    throw badRequest('endsAt must be on or after startsAt', 'INVALID_DATE_RANGE');
+  }
+  // Fill the display label from the dates when the admin leaves it empty.
+  if (create && !data.dateLabel) data.dateLabel = makeDateLabel(data);
   requireFields(data, ['title', 'category', 'location', 'dateLabel', 'summary', 'description'], create);
   return data;
 };

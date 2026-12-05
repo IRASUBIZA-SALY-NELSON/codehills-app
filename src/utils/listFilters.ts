@@ -131,7 +131,7 @@ export interface FilterableEvent {
   title: string;
   category: string;
   location?: string;
-  district?: string;
+  district?: string | null;
   summary?: string;
   /** ISO date or date-time; null when the date is not announced yet. */
   startsAt?: string | null;

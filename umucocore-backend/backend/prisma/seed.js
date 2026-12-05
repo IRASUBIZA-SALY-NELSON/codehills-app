@@ -6,6 +6,7 @@ import { PrismaClient } from '@prisma/client';
 import bcrypt from 'bcrypt';
 import { readFileSync } from 'node:fs';
 import { imageColumnsFrom } from '../src/utils/credits.js';
+import { makeDateLabel, parseEventInput } from '../src/utils/eventDates.js';
 
 const prisma = new PrismaClient();
 
@@ -198,12 +199,43 @@ const destinations = places.map((p) => ({
   isPublished: true,
 }));
 
-// ─── Events ───────────────────────────────────────────────────
-const events = [
-  { id: 'e-festival', title: 'Cultural Festival (sample)', category: 'Festival', location: 'Location to be announced', dateLabel: 'Sample event, no date', summary: 'Placeholder for a celebration of music, dance and crafts.', description: 'Sample event used to show the layout. Real festivals, with verified dates and venues, will be published by CodeHills organisers.', imageKey: 'festival', isDemo: true },
-  { id: 'e-coffee', title: 'Coffee Harvest Experience (sample)', category: 'Coffee', location: 'Location to be announced', dateLabel: 'Sample event, no date', summary: 'Placeholder for a farm visit and tasting.', description: 'Sample event used to show the layout. Real coffee experiences will be added by partner farms.', imageKey: 'coffeeHarvest', isDemo: true },
-  { id: 'e-crafts', title: 'Craft Workshop (sample)', category: 'Culture', location: 'Location to be announced', dateLabel: 'Sample event, no date', summary: 'Placeholder for a hands-on session with local artisans.', description: 'Sample event used to show the layout. Real workshops will be added by artisans and organisers.', imageKey: 'artisan', isDemo: true },
-];
+// ─── Events (researched, Dec 2026 – Dec 2027, see prisma/data/events.json) ───
+// Same file as the app's src/data/content/events.json. Every event lists its
+// sources; dates are marked confirmed, recurring (public holidays) or tba.
+const researchedEvents = JSON.parse(readFileSync(new URL('./data/events.json', import.meta.url), 'utf8'));
+const events = researchedEvents.map((e) => {
+  const start = parseEventInput(e.startDate);
+  const end = parseEventInput(e.endDate);
+  const row = {
+    id: e.id,
+    title: e.title,
+    category: e.category,
+    location: e.venue || 'To be announced',
+    startsAt: start.date,
+    endsAt: end.date,
+    allDay: start.date ? start.dateOnly : true,
+    dateStatus: e.dateStatus,
+    typicalMonth: e.typicalMonth,
+    recurrence: e.recurrence,
+    district: e.district,
+    latitude: e.latitude,
+    longitude: e.longitude,
+    organizer: e.organizer,
+    officialUrl: e.officialUrl,
+    ticketUrl: e.ticketUrl,
+    isFree: e.isFree,
+    opportunities: e.opportunities,
+    sources: e.sources,
+    summary: e.summary,
+    description: e.description,
+    imageKey: null,
+    ...imageColumnsFrom(e.image),
+    isDemo: false,
+    isPublished: true,
+  };
+  return { ...row, dateLabel: makeDateLabel(row) };
+});
+const SAMPLE_EVENT_IDS = ['e-festival', 'e-coffee', 'e-crafts'];
 
 // ─── Artisans ─────────────────────────────────────────────────
 const artisans = [
@@ -289,7 +321,8 @@ async function main() {
   for (const e of events) {
     await prisma.event.upsert({ where: { id: e.id }, update: e, create: e });
   }
-  console.log(`  ✓ ${events.length} events`);
+  const hiddenEvents = await prisma.event.updateMany({ where: { id: { in: SAMPLE_EVENT_IDS } }, data: { isPublished: false } });
+  console.log(`  ✓ ${events.length} events (${hiddenEvents.count} sample events unpublished)`);
 
   // Artisans
   for (const a of artisans) {
