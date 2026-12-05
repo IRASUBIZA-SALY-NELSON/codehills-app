@@ -5,6 +5,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AppText } from '../components/AppText';
+import { ImageCreditLine, SourcesList } from '../components/Credits';
 import { SmartImage } from '../components/SmartImage';
 import { EmptyState, LoadingState } from '../components/StateViews';
 import { colors } from '../theme';
@@ -73,7 +74,8 @@ export default function StoryDetailsScreen() {
       {/* Full-screen photo with a dark fade towards the bottom */}
       <SmartImage imageKey={story.image} uri={story.imageUrl} style={StyleSheet.absoluteFill}>
         <LinearGradient
-          colors={['rgba(43,33,27,0.35)', 'rgba(43,33,27,0)', 'rgba(43,33,27,0.55)', 'rgba(43,33,27,0.93)']}
+          // Dark enough at the top too: the text scrolls up over the whole photo.
+          colors={['rgba(43,33,27,0.6)', 'rgba(43,33,27,0.35)', 'rgba(43,33,27,0.7)', 'rgba(43,33,27,0.95)']}
           locations={[0, 0.25, 0.52, 0.8]}
           style={StyleSheet.absoluteFill}
         />
@@ -109,6 +111,14 @@ export default function StoryDetailsScreen() {
             </View>
           ))}
         </View>
+
+        {story.sourceNote ? (
+          <AppText variant="caption" color="rgba(255,255,255,0.75)" style={{ marginTop: 16 }}>
+            {story.sourceNote}
+          </AppText>
+        ) : null}
+        {story.sources?.length ? <SourcesList urls={story.sources} onDark /> : null}
+        {story.imageCredit ? <ImageCreditLine credit={story.imageCredit} onDark /> : null}
 
         {story.gallery.length > 0 && (
           <View style={styles.gallery}>

@@ -18,7 +18,8 @@ const hostOf = (url: string) => {
 };
 
 /** "Photo: Author · CC BY 2.0": tapping opens the page where the licence can be checked. */
-export function ImageCreditLine({ credit }: { credit: ImageCredit }) {
+export function ImageCreditLine({ credit, onDark = false }: { credit: ImageCredit; onDark?: boolean }) {
+  const tint = onDark ? 'rgba(255,255,255,0.75)' : colors.muted;
   return (
     <Pressable
       onPress={() => open(credit.sourceUrl)}
@@ -26,38 +27,46 @@ export function ImageCreditLine({ credit }: { credit: ImageCredit }) {
       accessibilityLabel={`Photo by ${credit.author}, licence ${credit.license}. Opens the photo's source page`}
       style={styles.credit}
     >
-      <Ionicons name="camera-outline" size={14} color={colors.muted} />
-      <AppText variant="caption" color={colors.muted} style={styles.creditText} numberOfLines={2}>
+      <Ionicons name="camera-outline" size={14} color={tint} />
+      <AppText variant="caption" color={tint} style={styles.creditText} numberOfLines={2}>
         Photo: {credit.author} · {credit.license}
       </AppText>
     </Pressable>
   );
 }
 
-/** Collapsible list of the sources a page's facts come from. */
-export function SourcesList({ urls, title = 'Sources' }: { urls: string[]; title?: string }) {
+type Source = string | { title: string; url: string };
+
+/** Collapsible list of the sources a page's facts come from (plain URLs or titled links). */
+export function SourcesList({ urls, title = 'Sources', onDark = false }: { urls: Source[]; title?: string; onDark?: boolean }) {
   const [openList, setOpenList] = useState(false);
+  const muted = onDark ? 'rgba(255,255,255,0.75)' : colors.muted;
+  const link = onDark ? colors.ochre : colors.caramel;
   return (
-    <View style={styles.sources}>
+    <View style={[styles.sources, onDark && { borderTopColor: 'rgba(255,255,255,0.25)' }]}>
       <Pressable
         onPress={() => setOpenList((v) => !v)}
         accessibilityRole="button"
         accessibilityState={{ expanded: openList }}
         style={styles.sourcesHead}
       >
-        <AppText variant="caption" color={colors.muted}>
+        <AppText variant="caption" color={muted}>
           {title} ({urls.length})
         </AppText>
-        <Ionicons name={openList ? 'chevron-up' : 'chevron-down'} size={16} color={colors.muted} />
+        <Ionicons name={openList ? 'chevron-up' : 'chevron-down'} size={16} color={muted} />
       </Pressable>
       {openList &&
-        urls.map((u) => (
-          <Pressable key={u} onPress={() => open(u)} accessibilityRole="link" accessibilityLabel={`Source: ${hostOf(u)}`} style={styles.sourceRow}>
-            <AppText variant="caption" color={colors.caramel} numberOfLines={1}>
-              {hostOf(u)}
-            </AppText>
-          </Pressable>
-        ))}
+        urls.map((src) => {
+          const url = typeof src === 'string' ? src : src.url;
+          const label = typeof src === 'string' ? hostOf(src) : src.title;
+          return (
+            <Pressable key={url} onPress={() => open(url)} accessibilityRole="link" accessibilityLabel={`Source: ${label}`} style={styles.sourceRow}>
+              <AppText variant="caption" color={link} numberOfLines={2}>
+                {label}
+              </AppText>
+            </Pressable>
+          );
+        })}
     </View>
   );
 }

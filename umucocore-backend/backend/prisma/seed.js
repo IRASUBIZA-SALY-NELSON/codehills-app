@@ -174,6 +174,27 @@ const stories = [
   },
 ];
 
+// ─── Researched stories (see prisma/data/stories.json) ───
+// Real people and places, each with its sources and a CC-licensed photo.
+const researchedStories = JSON.parse(readFileSync(new URL('./data/stories.json', import.meta.url), 'utf8')).map((s) => ({
+  id: s.id,
+  title: s.title,
+  subtitle: s.subtitle,
+  category: s.category,
+  location: s.location,
+  summary: s.summary,
+  body: s.body,
+  tags: s.tags,
+  gallery: [],
+  imageKey: null,
+  ...imageColumnsFrom(s.image),
+  relatedStoryIds: [],
+  sourceNote: s.sourceNote,
+  sources: s.sources,
+  isDemo: false,
+  isPublished: true,
+}));
+
 // ─── Destinations (researched places, see prisma/data/places.json) ───
 // Same file as the app's src/data/content/places.json. Coordinates come from
 // Wikipedia / Wikidata / OpenStreetMap; photos from Wikimedia Commons.
@@ -300,11 +321,11 @@ async function seedAdmin() {
 async function main() {
   console.log('Seeding database…');
 
-  // Stories
-  for (const s of stories) {
+  // Stories: heritage stories above + researched, sourced stories
+  for (const s of [...stories, ...researchedStories]) {
     await prisma.story.upsert({ where: { id: s.id }, update: s, create: s });
   }
-  console.log(`  ✓ ${stories.length} stories`);
+  console.log(`  ✓ ${stories.length + researchedStories.length} stories`);
 
   // Destinations
   for (const d of destinations) {

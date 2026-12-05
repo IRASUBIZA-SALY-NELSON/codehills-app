@@ -109,3 +109,20 @@ describe('event date helpers', async () => {
     assert.throws(() => parseEventInput('2027-13-45'));
   });
 });
+
+describe('content data: stories', () => {
+  const stories = load('../prisma/data/stories.json');
+
+  it('matches the copy bundled in the app', { skip: !existsSync(APP_COPY) }, () => {
+    assert.deepEqual(load(new URL('stories.json', APP_COPY)), stories);
+  });
+
+  it('has text, sources and a credited photo for every story', () => {
+    assert.equal(new Set(stories.map((s) => s.id)).size, stories.length);
+    for (const s of stories) {
+      assert.ok(s.title && s.summary && s.body.length > 0, `${s.id}: text`);
+      assert.ok(s.sources.length > 0 && s.sources.every((x) => x.title && isUrl(x.url)), `${s.id}: sources`);
+      checkImage(s);
+    }
+  });
+});
