@@ -58,11 +58,21 @@ enum EventCategory {
 }
 
 enum OrderStatus {
+  pending   // pre-order request received, not yet confirmed by the admin
+  confirmed
+  fulfilled
   placed
   preparing
   shipped
   delivered
   cancelled
+}
+
+enum EmailStatus {
+  pending
+  sent
+  failed
+  skipped // email is not configured on the server
 }
 
 enum PaymentStatus {
@@ -289,9 +299,19 @@ model Order {
   totalRwf           Int
   currency           String        @default("RWF")
   deliveryFullName   String
-  deliveryPhone      String
+  // Phone is no longer collected; kept nullable so older orders stay readable.
+  deliveryPhone      String?
   deliveryAddress    String
   deliveryCity       String
+  customerEmail      String?
+  customerNote       String?
+  /// Client-generated key that makes a repeated submit return the same order.
+  idempotencyKey     String?       @unique
+  adminEmailStatus    EmailStatus  @default(pending)
+  customerEmailStatus EmailStatus  @default(pending)
+  emailAttempts      Int           @default(0)
+  emailLastError     String?
+  emailLastAttemptAt DateTime?
   status             OrderStatus   @default(placed)
   paymentStatus      PaymentStatus @default(unpaid)
   paymentMethod      PaymentMethod @default(cash_on_delivery)

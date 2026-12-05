@@ -1,6 +1,10 @@
 import { prisma } from '../../config/database.js';
 import { badRequest } from '../../utils/errors.js';
 import { generateOpaqueToken } from '../../utils/crypto.js';
+import { deliverOrderEmails } from './orders.emails.js';
+
+const EMAIL_WAIT_MS = 12_000;
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms).unref?.());
 
 const SHIPPING_RWF = 2000;
 
@@ -30,7 +34,18 @@ async function pickRewardStory(lines, userId) {
   return next?.id ?? null;
 }
 
-export async function createOrder({ userId, lines: inputLines, delivery, paymentMethod }) {
+/**
+ * Creates a pre-order request. The order is saved (status "pending") before
+ * any email is sent; the admin and customer emails are then delivered and their
+ * outcome recorded on the order. A repeated submit with the same
+ * idempotencyKey returns the existing order instead of creating a second one.
+ */
+export async function createOrder({ userId, customer, lines: inputLines, delivery, note, idempotencyKey, paymentMethod }) {
+  if (idempotencyKey) {
+    const existing = await prisma.order.findUnique({ where: { idempotencyKey }, include: { lines: true } });
+    if (existing) return { order: formatOrder(existing), duplicate: true };
+  }
+
   // 1. Resolve and validate every product from the DB (backend is price authority)
   const productIds = inputLines.map((l) => l.productId);
   const products = await prisma.product.findMany({
@@ -68,7 +83,9 @@ export async function createOrder({ userId, lines: inputLines, delivery, payment
   const rewardStoryId = userId ? await pickRewardStory(lines, userId) : null;
 
   // 5. Create order + lines + unlock story in one transaction
-  const order = await prisma.$transaction(async (tx) => {
+  let saved;
+  try {
+   saved = await prisma.$transaction(async (tx) => {
     const created = await tx.order.create({
       data: {
         id: orderId,
@@ -76,11 +93,14 @@ export async function createOrder({ userId, lines: inputLines, delivery, payment
         subtotalRwf,
         shippingRwf,
         totalRwf,
-        deliveryFullName: delivery.fullName.trim(),
-        deliveryPhone: delivery.phone.trim(),
-        deliveryAddress: delivery.address.trim(),
-        deliveryCity: delivery.city.trim(),
-        status: 'placed',
+        deliveryFullName: customer?.fullName ?? delivery.fullName,
+        deliveryPhone: customer ? null : (delivery.phone ?? null),
+        deliveryAddress: delivery.address,
+        deliveryCity: delivery.district ?? delivery.city,
+        customerEmail: customer?.email ?? null,
+        customerNote: note || null,
+        idempotencyKey: idempotencyKey ?? null,
+        status: 'pending',
         paymentStatus: 'unpaid',
         paymentMethod: paymentMethod ?? 'cash_on_delivery',
         rewardStoryId,
@@ -107,9 +127,22 @@ export async function createOrder({ userId, lines: inputLines, delivery, payment
     }
 
     return created;
-  });
+   });
+  } catch (err) {
+    // Two identical submits raced: return the order the other one created.
+    if (err?.code === 'P2002' && idempotencyKey) {
+      const existing = await prisma.order.findUnique({ where: { idempotencyKey }, include: { lines: true } });
+      if (existing) return { order: formatOrder(existing), duplicate: true };
+    }
+    throw err;
+  }
 
-  return formatOrder(order);
+  // Wait a short while for the emails so the app can show the outcome; if the
+  // mail server is slow, answer anyway (status stays "pending") and let the
+  // send finish in the background. The order is already saved either way.
+  const emails = deliverOrderEmails(saved);
+  const withEmailStatus = await Promise.race([emails, sleep(EMAIL_WAIT_MS).then(() => saved)]);
+  return { order: formatOrder(withEmailStatus), duplicate: false };
 }
 
 export function formatOrder(o) {
@@ -129,11 +162,17 @@ export function formatOrder(o) {
     shippingRwf: o.shippingRwf,
     totalRwf: o.totalRwf,
     currency: o.currency,
+    customer: { fullName: o.deliveryFullName, email: o.customerEmail ?? null },
     delivery: {
       fullName: o.deliveryFullName,
-      phone: o.deliveryPhone,
       address: o.deliveryAddress,
       city: o.deliveryCity,
+      district: o.deliveryCity,
+    },
+    note: o.customerNote ?? null,
+    emailStatus: {
+      admin: o.adminEmailStatus ?? 'pending',
+      customer: o.customerEmailStatus ?? 'pending',
     },
     status: o.status,
     paymentStatus: o.paymentStatus,

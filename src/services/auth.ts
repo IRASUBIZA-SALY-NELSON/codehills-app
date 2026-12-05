@@ -8,7 +8,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Crypto from 'expo-crypto';
 import { config } from './config';
-import { api, ApiError } from './apiClient';
+import { api } from './apiClient';
 import { tokenStorage } from './tokenStorage';
 import type { AuthService } from './interfaces';
 import type { UserProfile } from '../types';

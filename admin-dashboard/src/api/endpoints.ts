@@ -67,6 +67,7 @@ export const usersApi = {
 export interface OrdersListParams {
   status?: string;
   q?: string;
+  emailFailed?: 'true';
   page?: number;
   pageSize?: number;
 }
@@ -80,6 +81,10 @@ export const ordersApi = {
     body: { status?: OrderStatus; paymentStatus?: PaymentStatus },
   ): Promise<OrderRow> {
     return request<OrderRow>(`/admin/orders/${id}`, { method: 'PATCH', body });
+  },
+  /** Sends any pre-order email that failed or was skipped. */
+  resendEmail(id: string): Promise<OrderRow> {
+    return request<OrderRow>(`/admin/orders/${id}/resend-email`, { method: 'POST' });
   },
 };
 

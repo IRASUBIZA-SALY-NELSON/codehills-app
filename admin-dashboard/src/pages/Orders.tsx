@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
 import { ordersApi } from '../api/endpoints';
-import type { OrderRow, OrderStatus, Paginated, PaymentStatus } from '../api/types';
-import { ORDER_STATUSES, PAYMENT_STATUSES } from '../api/types';
+import type { EmailStatus, OrderRow, OrderStatus, Paginated, PaymentStatus } from '../api/types';
+import { LEGACY_ORDER_STATUSES, ORDER_STATUSES, PAYMENT_STATUSES } from '../api/types';
 import { Badge } from '../components/Badge';
+import { Button } from '../components/Button';
 import { Card } from '../components/Card';
 import { DataTable } from '../components/DataTable';
 import type { Column } from '../components/DataTable';
@@ -17,11 +18,33 @@ function shortId(id: string): string {
   return id.length > 10 ? `${id.slice(0, 8)}...` : id;
 }
 
+/** Statuses offered for a row: the pre-order lifecycle, plus the row's own legacy status. */
+function statusOptions(current: OrderStatus): OrderStatus[] {
+  return LEGACY_ORDER_STATUSES.includes(current) ? [...ORDER_STATUSES, current] : ORDER_STATUSES;
+}
+
+function emailNeedsAttention(row: OrderRow): boolean {
+  const bad = (s: EmailStatus | null) => s === 'failed' || s === 'skipped';
+  return bad(row.email?.admin) || bad(row.email?.customer);
+}
+
+function EmailCell({ row }: { row: OrderRow }) {
+  const { admin, customer } = row.email ?? { admin: null, customer: null };
+  if (!admin && !customer) return <span className="cell-sub">-</span>;
+  return (
+    <span className="cell-stack">
+      <span className="cell-sub">Admin: {admin ?? '-'}</span>
+      <span className="cell-sub">Customer: {row.customerEmail ? (customer ?? '-') : 'no email'}</span>
+    </span>
+  );
+}
+
 export default function Orders() {
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState('');
   const [query, setQuery] = useState('');
   const [status, setStatus] = useState('');
+  const [emailFailed, setEmailFailed] = useState(false);
 
   const [busyId, setBusyId] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
@@ -35,8 +58,15 @@ export default function Orders() {
   }, [search]);
 
   const { data, loading, error, reload } = useAsync<Paginated<OrderRow>>(
-    () => ordersApi.list({ status, q: query, page, pageSize: PAGE_SIZE }),
-    [status, query, page],
+    () =>
+      ordersApi.list({
+        status,
+        q: query,
+        page,
+        pageSize: PAGE_SIZE,
+        ...(emailFailed && { emailFailed: 'true' as const }),
+      }),
+    [status, query, page, emailFailed],
   );
 
   const changeField = async (
@@ -55,6 +85,22 @@ export default function Orders() {
     }
   };
 
+  const resendEmail = async (row: OrderRow) => {
+    setBusyId(row.id);
+    setActionError(null);
+    try {
+      const updated = await ordersApi.resendEmail(row.id);
+      if (emailNeedsAttention(updated)) {
+        setActionError(`Email for ${row.id} still not delivered: ${updated.email.lastError ?? 'unknown error'}`);
+      }
+      reload();
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : 'Could not resend the email.');
+    } finally {
+      setBusyId(null);
+    }
+  };
+
   const columns: Column<OrderRow>[] = [
     { key: 'id', header: 'Order', render: (row) => <span className="mono">{shortId(row.id)}</span> },
     { key: 'createdAt', header: 'Placed', render: (row) => formatDateTime(row.createdAt) },
@@ -64,11 +110,11 @@ export default function Orders() {
       render: (row) => (
         <span className="cell-stack">
           <span>{row.customerName}</span>
-          <span className="cell-sub">{row.customerContact}</span>
+          <span className="cell-sub">{row.customerEmail ?? row.customerContact ?? '-'}</span>
         </span>
       ),
     },
-    { key: 'deliveryCity', header: 'City' },
+    { key: 'deliveryCity', header: 'District' },
     {
       key: 'itemCount',
       header: 'Items',
@@ -92,13 +138,18 @@ export default function Orders() {
           aria-label="Order status"
           onChange={(event) => changeField(row, { status: event.target.value as OrderStatus })}
         >
-          {ORDER_STATUSES.map((option) => (
+          {statusOptions(row.status).map((option) => (
             <option key={option} value={option}>
               {titleCase(option)}
             </option>
           ))}
         </select>
       ),
+    },
+    {
+      key: 'email',
+      header: 'Emails',
+      render: (row) => <EmailCell row={row} />,
     },
     {
       key: 'paymentStatus',
@@ -149,6 +200,23 @@ export default function Orders() {
         ))
       )}
       <div className="order-lines-meta">
+        <span className="cell-sub">
+          Deliver to: {row.deliveryAddress ? `${row.deliveryAddress}, ` : ''}
+          {row.deliveryCity}
+        </span>
+      </div>
+      {row.note ? <p className="cell-sub">Customer note: {row.note}</p> : null}
+      {row.email?.lastError ? (
+        <p className="alert alert--error">
+          Last email error ({row.email.attempts} attempt{row.email.attempts === 1 ? '' : 's'}): {row.email.lastError}
+        </p>
+      ) : null}
+      {emailNeedsAttention(row) ? (
+        <Button size="sm" variant="secondary" disabled={busyId === row.id} onClick={() => resendEmail(row)}>
+          {busyId === row.id ? 'Sending…' : 'Resend email'}
+        </Button>
+      ) : null}
+      <div className="order-lines-meta">
         <Badge value={row.status} />
         <Badge value={row.paymentStatus} />
         <span className="cell-sub">
@@ -167,7 +235,7 @@ export default function Orders() {
               value={search}
               onChange={setSearch}
               type="search"
-              placeholder="Search customer or order id"
+              placeholder="Search customer, email or order id"
             />
           </div>
         </div>
@@ -196,6 +264,16 @@ export default function Orders() {
               {titleCase(option)}
             </button>
           ))}
+          <button
+            type="button"
+            className={`filter-chip${emailFailed ? ' filter-chip--active' : ''}`}
+            onClick={() => {
+              setEmailFailed((v) => !v);
+              setPage(1);
+            }}
+          >
+            Email failed
+          </button>
         </div>
 
         {actionError ? <p className="alert alert--error">{actionError}</p> : null}

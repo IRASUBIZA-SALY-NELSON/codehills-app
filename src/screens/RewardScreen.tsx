@@ -44,7 +44,7 @@ function OnDarkButton({
   );
 }
 
-/** Screen 10: story reward unlocked by a (demo) order. */
+/** Screen 10: story reward unlocked by a pre-order. */
 export default function RewardScreen() {
   const navigation = useRootNav();
   const insets = useSafeAreaInsets();

@@ -92,16 +92,31 @@ export interface CartItem {
   quantity: number;
 }
 
+/** Pre-order contact and delivery details. Contact is by email only. */
 export interface DeliveryDetails {
   fullName: string;
-  phone: string;
+  email: string;
+  district: string;
   address: string;
-  city: string;
+  note?: string;
+  /** Orders saved by app versions before the email flow. */
+  phone?: string;
+  city?: string;
 }
+
+export type EmailDeliveryStatus = 'pending' | 'sent' | 'failed' | 'skipped';
 
 export type PaymentMethod = 'cash_on_delivery' | 'mtn_momo' | 'airtel_money' | 'card';
 
-export type OrderFulfillmentStatus = 'placed' | 'preparing' | 'shipped' | 'delivered' | 'cancelled';
+export type OrderFulfillmentStatus =
+  | 'pending'
+  | 'confirmed'
+  | 'fulfilled'
+  | 'cancelled'
+  | 'placed'
+  | 'preparing'
+  | 'shipped'
+  | 'delivered';
 export type OrderPaymentStatus =
   | 'unpaid'
   | 'pending'
@@ -124,6 +139,8 @@ export interface Order {
   paymentMethod: PaymentMethod;
   isDemo: boolean;
   rewardStoryId: string | null;
+  /** Whether the confirmation email reached the customer (server-reported). */
+  emailStatus?: { admin: EmailDeliveryStatus | null; customer: EmailDeliveryStatus | null };
 }
 
 export interface BusinessProduct {

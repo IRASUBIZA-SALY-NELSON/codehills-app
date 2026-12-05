@@ -21,7 +21,8 @@ export type RootStackParamList = {
   ProductDetails: { productId: string };
   Cart: undefined;
   Reward: { orderId: string };
-  OrderConfirmation: { orderId: string };
+  /** `justPlaced` shows the "request received" message after checkout. */
+  OrderConfirmation: { orderId: string; justPlaced?: boolean };
   DestinationDetails: { destinationId: string };
   EventDetails: { eventId: string };
   StartBusiness: undefined;

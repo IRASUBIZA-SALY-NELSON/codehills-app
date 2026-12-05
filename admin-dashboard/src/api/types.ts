@@ -10,16 +10,22 @@ export interface ApiEnvelope<T> {
 
 export type Role = 'user' | 'admin';
 
-export type OrderStatus = 'placed' | 'preparing' | 'shipped' | 'delivered' | 'cancelled';
+export type OrderStatus =
+  | 'pending'
+  | 'confirmed'
+  | 'fulfilled'
+  | 'cancelled'
+  // Statuses used by orders placed before the pre-order flow
+  | 'placed'
+  | 'preparing'
+  | 'shipped'
+  | 'delivered';
+export type EmailStatus = 'pending' | 'sent' | 'failed' | 'skipped';
 export type PaymentStatus = 'unpaid' | 'pending' | 'paid' | 'failed';
 
-export const ORDER_STATUSES: OrderStatus[] = [
-  'placed',
-  'preparing',
-  'shipped',
-  'delivered',
-  'cancelled',
-];
+/** Pre-order lifecycle shown first: pending → confirmed → fulfilled / cancelled. */
+export const ORDER_STATUSES: OrderStatus[] = ['pending', 'confirmed', 'fulfilled', 'cancelled'];
+export const LEGACY_ORDER_STATUSES: OrderStatus[] = ['placed', 'preparing', 'shipped', 'delivered'];
 
 export const PAYMENT_STATUSES: PaymentStatus[] = ['unpaid', 'pending', 'paid', 'failed'];
 
@@ -114,8 +120,19 @@ export interface OrderRow {
   id: string;
   createdAt: string;
   customerName: string;
-  customerContact: string;
+  customerEmail: string | null;
+  /** Email for new orders; phone number for orders from older app versions. */
+  customerContact: string | null;
   deliveryCity: string;
+  deliveryAddress?: string;
+  note: string | null;
+  email: {
+    admin: EmailStatus | null;
+    customer: EmailStatus | null;
+    attempts: number;
+    lastError: string | null;
+    lastAttemptAt: string | null;
+  };
   totalRwf: number;
   currency: string;
   status: OrderStatus;

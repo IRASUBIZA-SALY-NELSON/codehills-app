@@ -33,6 +33,8 @@ export interface CreateOrderInput {
   shippingRwf: number;
   /** Stories the user already unlocked, so a new one can be chosen. */
   unlockedStoryIds: string[];
+  /** Same key for retries of one checkout, so the server never saves it twice. */
+  idempotencyKey: string;
 }
 
 export interface OrderService {

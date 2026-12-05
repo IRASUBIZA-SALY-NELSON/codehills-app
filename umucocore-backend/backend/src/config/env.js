@@ -19,6 +19,13 @@ const schema = z.object({
   GEMINI_MODEL: z.string().default('gemini-1.5-flash'),
   PAYMENT_WEBHOOK_SECRET: z.string().optional(),
   SUPPORT_EMAIL: z.string().email().optional(),
+  // Outgoing email (pre-order notifications). Gmail: smtp.gmail.com, port 465, an App Password.
+  SMTP_HOST: z.string().default('smtp.gmail.com'),
+  SMTP_PORT: z.coerce.number().default(465),
+  SMTP_USER: z.string().optional(),
+  SMTP_PASS: z.string().optional(),
+  MAIL_FROM: z.string().optional(),
+  ORDER_ADMIN_EMAIL: z.string().email().default('mutimutujehope90@gmail.com'),
 });
 
 const parsed = schema.safeParse(process.env);

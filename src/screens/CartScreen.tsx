@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
+import * as Crypto from 'expo-crypto';
 import {
   Alert,
   KeyboardAvoidingView,
@@ -20,13 +21,15 @@ import { SmartImage } from '../components/SmartImage';
 import { AppText } from '../components/AppText';
 import { Button } from '../components/Button';
 import { TextField } from '../components/TextField';
+import { DistrictPicker } from '../components/DistrictPicker';
 import { EmptyState } from '../components/StateViews';
 import { colors, radius } from '../theme';
 import { useRootNav } from '../hooks/useRootNav';
 import { useApp } from '../hooks/AppContext';
 import { config } from '../services/config';
 import { formatRwf } from '../utils/format';
-import { hasErrors, validateRequired, isPhone } from '../utils/validation';
+import { hasErrors, isEmail, validateEmail, validateRequired } from '../utils/validation';
+import { ApiError } from '../services/apiClient';
 
 function ImigongoPattern({
   id,
@@ -68,22 +71,24 @@ const VISIBLE_CARDS = 2;
 /** Cart screen, matching the "Cart / Checkout Screen" design. */
 export default function CartScreen() {
   const navigation = useRootNav();
-  const { data, cartSubtotal, setCartQuantity, removeFromCart, placeDemoOrder } = useApp();
+  const { data, cartSubtotal, setCartQuantity, removeFromCart, placeOrder } = useApp();
   const [step, setStep] = useState<'cart' | 'checkout'>('cart');
   const [fullName, setFullName] = useState(data.user?.fullName ?? '');
-  const [phone, setPhone] = useState('');
+  const [email, setEmail] = useState(data.user?.contact && isEmail(data.user.contact) ? data.user.contact : '');
+  const [district, setDistrict] = useState('');
   const [address, setAddress] = useState('');
-  const [city, setCity] = useState('');
+  const [note, setNote] = useState('');
+  // One key per checkout: retries after a network error reuse it, so the
+  // server never records the same pre-order twice.
+  const idempotencyKey = useRef<string | null>(null);
   const [errors, setErrors] = useState<Record<string, string | undefined>>({});
   const [busy, setBusy] = useState(false);
   const [listHeight, setListHeight] = useState(0);
 
   const items = data.cart;
-  const shipping = items.length > 0 ? config.demoShippingRwf : 0;
-  const total = cartSubtotal + shipping;
 
   // Snapshot totals at the moment the user reaches checkout so they stay
-  // visible even after placeDemoOrder clears the cart.
+  // visible even after placeOrder clears the cart.
   const [frozenSubtotal, setFrozenSubtotal] = useState<number | null>(null);
   const displaySubtotal = frozenSubtotal ?? cartSubtotal;
   const displayShipping = items.length > 0 || frozenSubtotal != null ? config.demoShippingRwf : 0;
@@ -107,26 +112,42 @@ export default function CartScreen() {
 
   const goBack = () => (step === 'checkout' ? setStep('cart') : navigation.goBack());
 
-  const placeOrder = async () => {
+  const submit = async () => {
+    if (busy) return;
     const next = {
       fullName: validateRequired(fullName, 'your full name', 2),
-      phone: !phone.trim() ? 'Enter your phone number' : !isPhone(phone) ? 'Enter a valid phone number' : undefined,
+      email: validateEmail(email),
+      district: district ? undefined : 'Choose your district',
       address: validateRequired(address, 'a delivery address', 4),
-      city: validateRequired(city, 'your town or city', 2),
+      note: note.trim().length > 500 ? 'Keep the note under 500 characters' : undefined,
     };
     setErrors(next);
     if (hasErrors(next)) return;
+    idempotencyKey.current ??= Crypto.randomUUID();
     setBusy(true);
     try {
-      const order = await placeDemoOrder({
-        fullName: fullName.trim(),
-        phone: phone.trim(),
-        address: address.trim(),
-        city: city.trim(),
-      });
-      navigation.replace('Reward', { orderId: order.id });
+      const order = await placeOrder(
+        {
+          fullName: fullName.trim(),
+          email: email.trim().toLowerCase(),
+          district,
+          address: address.trim(),
+          note: note.trim() || undefined,
+        },
+        idempotencyKey.current,
+      );
+      idempotencyKey.current = null;
+      navigation.replace('OrderConfirmation', { orderId: order.id, justPlaced: true });
     } catch (e) {
-      Alert.alert('Could not place the  order', e instanceof Error ? e.message : 'Please try again.');
+      const offline = e instanceof ApiError && (e.code === 'NETWORK_ERROR' || e.code === 'TIMEOUT');
+      Alert.alert(
+        offline ? 'No connection' : 'Could not send your request',
+        offline
+          ? 'Your pre-order was not sent. Check your connection and tap “Request pre-order” again. You will not be charged and it will not be sent twice.'
+          : e instanceof Error
+            ? e.message
+            : 'Please try again.',
+      );
     } finally {
       setBusy(false);
     }
@@ -145,10 +166,10 @@ export default function CartScreen() {
       </Pressable>
       <View>
         <AppText variant="heading" color={DARK}>
-          {step === 'cart' ? 'Cart' : 'Checkout'}
+          {step === 'cart' ? 'Cart' : 'Pre-order'}
         </AppText>
         <Text style={styles.subtitle}>
-          {step === 'cart' ? `${items.length} ${items.length === 1 ? 'item' : 'items'}` : 'Enter delivery details'}
+          {step === 'cart' ? `${items.length} ${items.length === 1 ? 'item' : 'items'}` : 'Your details'}
         </Text>
       </View>
     </View>
@@ -286,28 +307,69 @@ export default function CartScreen() {
         ) : (
           <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
             <AppText variant="heading" style={styles.h}>
-              Delivery details
+              Your details
             </AppText>
-            <TextField label="Full name" value={fullName} onChangeText={setFullName} placeholder="Full name" error={errors.fullName} autoComplete="name" />
-            <TextField label="Phone number" value={phone} onChangeText={setPhone} placeholder="+250 …" keyboardType="phone-pad" error={errors.phone} />
-            <TextField label="Address" value={address} onChangeText={setAddress} placeholder="Street, sector or landmark" error={errors.address} />
-            <TextField label="Town or city" value={city} onChangeText={setCity} placeholder="Town or city" error={errors.city} />
+            <TextField
+              label="Full name"
+              value={fullName}
+              onChangeText={setFullName}
+              placeholder="Full name"
+              error={errors.fullName}
+              autoComplete="name"
+              textContentType="name"
+              maxLength={100}
+            />
+            <TextField
+              label="Email"
+              value={email}
+              onChangeText={setEmail}
+              placeholder="you@example.com"
+              error={errors.email}
+              keyboardType="email-address"
+              autoCapitalize="none"
+              autoCorrect={false}
+              autoComplete="email"
+              textContentType="emailAddress"
+              maxLength={254}
+            />
+            <DistrictPicker value={district} onChange={setDistrict} error={errors.district} />
+            <TextField
+              label="Delivery address"
+              value={address}
+              onChangeText={setAddress}
+              placeholder="Sector, street or landmark"
+              error={errors.address}
+              maxLength={300}
+            />
+            <TextField
+              label="Note (optional)"
+              value={note}
+              onChangeText={setNote}
+              placeholder="Anything we should know?"
+              error={errors.note}
+              multiline
+              maxLength={500}
+            />
 
-            <AppText variant="heading" style={styles.h}>
-              Payment
-            </AppText>
             <View style={styles.payBox}>
-              <Ionicons name="shield-checkmark-outline" size={22} color={colors.caramel} />
+              <Ionicons name="mail-outline" size={22} color={colors.caramel} />
               <View style={{ flex: 1, marginLeft: 12 }}>
-                <AppText variant="subheading">Secure checkout</AppText>
+                <AppText variant="subheading">No payment now</AppText>
                 <AppText variant="small" color={colors.muted}>
-                  Payment on delivery. Cash, mobile money (MTN / Airtel), or card accepted.
+                  This is a pre-order request. We will email you to confirm availability, payment and delivery.
                 </AppText>
               </View>
             </View>
 
             {Summary}
-            <Button title="Place Order" icon="checkmark-circle-outline" onPress={placeOrder} loading={busy} style={{ marginTop: 18 }} />
+            <Button
+              title={busy ? 'Sending…' : 'Request pre-order'}
+              icon="paper-plane-outline"
+              onPress={submit}
+              loading={busy}
+              disabled={busy}
+              style={{ marginTop: 18 }}
+            />
             <Button title="Back to cart" variant="ghost" onPress={() => setStep('cart')} />
           </ScrollView>
         )}
