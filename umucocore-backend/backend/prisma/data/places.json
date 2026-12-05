@@ -1,0 +1,645 @@
+[
+  {
+    "id": "volcanoes-national-park",
+    "name": "Volcanoes National Park",
+    "nameRw": "Pariki y’Igihugu y’Ibirunga",
+    "category": "Nature",
+    "district": "Musanze",
+    "province": "Northern Province",
+    "latitude": -1.4675,
+    "longitude": 29.4925,
+    "coordSource": "Wikipedia / Wikidata (Q932736)",
+    "summary": "Virunga volcano park in the far northwest, home to mountain gorillas, golden monkeys and Dian Fossey’s former research base.",
+    "description": "Rwanda’s volcano park protects the forested slopes of five Virunga volcanoes, including Karisimbi, Bisoke and Muhabura, along the borders with DR Congo and Uganda. It is best known for mountain gorilla and golden monkey tracking. Created in 1925, it was among the first national parks in Africa and later served as the base for primatologist Dian Fossey.",
+    "howToGetThere": "Buses leave Kigali’s Nyabugogo station for Musanze roughly every half hour (about 2 hours); the park HQ is reached by paved road, but trailheads may need a 4WD arranged in advance.",
+    "bestTime": "Long dry season, June–September (drier trails); permits can sell out months ahead",
+    "officialUrl": "https://visitrwanda.com/destinations/volcanoes-national-park/",
+    "factSources": [
+      "https://en.wikipedia.org/wiki/Volcanoes_National_Park",
+      "https://www.wikidata.org/wiki/Q932736",
+      "https://en.wikivoyage.org/wiki/Volcanoes_National_Park",
+      "https://en.wikivoyage.org/wiki/Ruhengeri",
+      "https://en.wikivoyage.org/wiki/Akagera_National_Park",
+      "https://visitrwanda.com/destinations/volcanoes-national-park/"
+    ],
+    "image": {
+      "commonsPage": "https://commons.wikimedia.org/wiki/File:Parc_National_Des_Volcans_-_Flickr_-_Dave_Proffer_(4).jpg",
+      "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/fe/Parc_National_Des_Volcans_-_Flickr_-_Dave_Proffer_%284%29.jpg/1280px-Parc_National_Des_Volcans_-_Flickr_-_Dave_Proffer_%284%29.jpg",
+      "author": "Dave Proffer",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0"
+    }
+  },
+  {
+    "id": "nyungwe-forest-national-park",
+    "name": "Nyungwe Forest National Park",
+    "nameRw": "Pariki ya Nyungwe",
+    "category": "Nature",
+    "district": "Rusizi",
+    "province": "Western Province",
+    "latitude": -2.55906,
+    "longitude": 29.29393,
+    "coordSource": "OpenStreetMap (relation 1707121)",
+    "summary": "Ancient montane rainforest in the southwest with 13 primate species, a canopy walkway and UNESCO World Heritage status.",
+    "description": "Nyungwe is a vast montane rainforest on the Congo–Nile watershed, bordering Burundi’s Kibira park. It shelters 13 primate species, including chimpanzees, and over 300 bird species. A suspended canopy walkway lets visitors look down over a deep forested valley, and the forest was added to the UNESCO World Heritage list in 2023.",
+    "howToGetThere": "The main Uwinka entrance is on the Cyangugu–Huye road, about 55 km from Cyangugu and 90 km from Huye, served by regular buses.",
+    "bestTime": "Long dry season, June–September (easier forest walking)",
+    "officialUrl": null,
+    "factSources": [
+      "https://en.wikipedia.org/wiki/Cyangugu",
+      "https://en.wikipedia.org/wiki/Nyungwe_Forest",
+      "https://www.wikidata.org/wiki/Q1356828",
+      "https://en.wikivoyage.org/wiki/Nyungwe_Forest_National_Park",
+      "https://en.wikivoyage.org/wiki/Akagera_National_Park",
+      "https://www.openstreetmap.org/relation/1707121"
+    ],
+    "image": {
+      "commonsPage": "https://commons.wikimedia.org/wiki/File:Sunrisenyungwe.jpg",
+      "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/8d/Sunrisenyungwe.jpg/1280px-Sunrisenyungwe.jpg",
+      "author": "Jonkmania",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+    }
+  },
+  {
+    "id": "akagera-national-park",
+    "name": "Akagera National Park",
+    "nameRw": "Pariki y'Akagera",
+    "category": "Nature",
+    "district": "Gatsibo",
+    "province": "Eastern Province",
+    "latitude": -1.63333,
+    "longitude": 30.78333,
+    "coordSource": "Wikipedia / Wikidata (Q116715)",
+    "summary": "Savannah, lakes and papyrus swamps on the Tanzanian border, with reintroduced lions and rhinos for classic game drives.",
+    "description": "Founded in 1934, Akagera covers savannah, woodland and a chain of lakes and swamps along the Kagera River on the border with Tanzania. Since 2010 it has been co-managed by RDB and African Parks, which reintroduced lions and eastern black rhinos. Visitors can take game drives and boat trips on Lake Ihema to see hippos, crocodiles and waterbirds.",
+    "howToGetThere": "About a 2-hour drive from Kigali; the park is explored by vehicle, either self-drive, with a tour operator, or in a park vehicle with a guide.",
+    "bestTime": "Long dry season, June–September",
+    "officialUrl": "https://visitrwanda.com/destinations/akagera-national-park-2/",
+    "factSources": [
+      "https://en.wikipedia.org/wiki/Akagera_National_Park",
+      "https://www.wikidata.org/wiki/Q116715",
+      "https://en.wikivoyage.org/wiki/Akagera_National_Park",
+      "https://visitrwanda.com/destinations/akagera-national-park-2/"
+    ],
+    "image": {
+      "commonsPage": "https://commons.wikimedia.org/wiki/File:Parc_National_d%27Akagera.jpg",
+      "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/ee/Parc_National_d%27Akagera.jpg/1280px-Parc_National_d%27Akagera.jpg",
+      "author": "Louis Dewame",
+      "license": "CC BY 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0"
+    }
+  },
+  {
+    "id": "lake-kivu-rubavu",
+    "name": "Lake Kivu at Rubavu (Gisenyi)",
+    "nameRw": "Umujyi wa Rubavu",
+    "category": "Lakes",
+    "district": "Rubavu",
+    "province": "Western Province",
+    "latitude": -1.69278,
+    "longitude": 29.25,
+    "coordSource": "Wikidata (Q830631)",
+    "summary": "Lakeside resort town on Lake Kivu’s northern shore with sandy beaches, water sports and old colonial villas.",
+    "description": "Rubavu, formerly Gisenyi, sits at the northern tip of Lake Kivu next to Goma in DR Congo. Once a colonial beach resort, it has sandy beaches, lakeside hotels and bars, and is popular for water sports. It is about an hour from Volcanoes National Park, making it a common stop after gorilla trekking, and it marks the northern end of the Congo Nile Trail.",
+    "howToGetThere": "Buses run about twice an hour between Kigali and Gisenyi, taking around 3 hours.",
+    "bestTime": "Long dry season, June–September",
+    "officialUrl": "https://visitrwanda.com/destinations/rubavu/",
+    "factSources": [
+      "https://en.wikipedia.org/wiki/Gisenyi",
+      "https://www.wikidata.org/wiki/Q830631",
+      "https://en.wikivoyage.org/wiki/Gisenyi",
+      "https://visitrwanda.com/destinations/lake-kivu/",
+      "https://en.wikivoyage.org/wiki/Akagera_National_Park"
+    ],
+    "image": {
+      "commonsPage": "https://commons.wikimedia.org/wiki/File:Lake_Kivu_at_Gisenyi,_Rwanda.jpg",
+      "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c5/Lake_Kivu_at_Gisenyi%2C_Rwanda.jpg/1280px-Lake_Kivu_at_Gisenyi%2C_Rwanda.jpg",
+      "author": "Arafat Abdallah",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+    }
+  },
+  {
+    "id": "lake-kivu-karongi",
+    "name": "Lake Kivu at Karongi (Kibuye)",
+    "nameRw": null,
+    "category": "Lakes",
+    "district": "Karongi",
+    "province": "Western Province",
+    "latitude": -2.06038,
+    "longitude": 29.3486,
+    "coordSource": "OpenStreetMap (node 11379237296, Kibuye)",
+    "summary": "Lakeside resort midway down Lake Kivu, with island boat trips, fruit-bat colonies and singing night fishermen.",
+    "description": "Kibuye, in Karongi District, is a lake resort backed by pine- and eucalyptus-covered hills halfway along Lake Kivu. Boat trips visit islands such as Napoleon Island, known for its large straw-coloured fruit bat colony, and Monkey Island. Local fishermen still head out at dusk in linked wooden boats, singing as they paddle.",
+    "howToGetThere": "Capital bus line runs hourly from Kigali to Kibuye (about 2 h 45 min); the NR11 also links it south to Cyangugu.",
+    "bestTime": "Long dry season, June–September",
+    "officialUrl": "https://visitrwanda.com/destinations/lake-kivu/",
+    "factSources": [
+      "https://en.wikipedia.org/wiki/Karongi",
+      "https://en.wikivoyage.org/wiki/Kibuye",
+      "https://visitrwanda.com/destinations/lake-kivu/",
+      "https://www.openstreetmap.org/node/11379237296",
+      "https://en.wikivoyage.org/wiki/Akagera_National_Park"
+    ],
+    "image": {
+      "commonsPage": "https://commons.wikimedia.org/wiki/File:Shore_of_Lake_Kivu_-_Karongi-Kibuye_-_Western_Rwanda_-_01.jpg",
+      "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/66/Shore_of_Lake_Kivu_-_Karongi-Kibuye_-_Western_Rwanda_-_01.jpg/1280px-Shore_of_Lake_Kivu_-_Karongi-Kibuye_-_Western_Rwanda_-_01.jpg",
+      "author": "Adam Jones, Ph.D.",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+    }
+  },
+  {
+    "id": "lake-kivu-rusizi",
+    "name": "Lake Kivu at Rusizi (Kamembe & Cyangugu)",
+    "nameRw": null,
+    "category": "Lakes",
+    "district": "Rusizi",
+    "province": "Western Province",
+    "latitude": -2.48333,
+    "longitude": 28.89667,
+    "coordSource": "Wikipedia (Cyangugu)",
+    "summary": "Southern tip of Lake Kivu on the DR Congo border, end of the Congo Nile Trail and gateway to Nyungwe.",
+    "description": "Cyangugu lies on the lake shore at Lake Kivu’s southern end, facing Bukavu across the Ruzizi River, while Kamembe is the busier town on the hill above. It is where the Congo Nile Trail from Rubavu finishes and a convenient base for the western side of Nyungwe Forest. Rusizi is one of Lake Kivu’s three Rwandan lake ports.",
+    "howToGetThere": "Buses (e.g. Omega, Ritico) run from Kigali’s Nyabugogo station, about 141 km away; RwandAir also flies from Kigali to Kamembe Airport.",
+    "bestTime": "Long dry season, June–September",
+    "officialUrl": "https://visitrwanda.com/destinations/rusizi/",
+    "factSources": [
+      "https://en.wikipedia.org/wiki/Cyangugu",
+      "https://www.wikidata.org/wiki/Q782857",
+      "https://en.wikivoyage.org/wiki/Cyangugu",
+      "https://visitrwanda.com/destinations/lake-kivu/",
+      "https://en.wikivoyage.org/wiki/Akagera_National_Park"
+    ],
+    "image": {
+      "commonsPage": "https://commons.wikimedia.org/wiki/File:Rwanda,_Rusizi_kamembe.jpg",
+      "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/51/Rwanda%2C_Rusizi_kamembe.jpg/1280px-Rwanda%2C_Rusizi_kamembe.jpg",
+      "author": "Davyimage",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+    }
+  },
+  {
+    "id": "kigali-genocide-memorial",
+    "name": "Kigali Genocide Memorial",
+    "nameRw": "Urwibutso rwa Jenoside rwa Kigali (Gisozi)",
+    "category": "Culture",
+    "district": "Gasabo",
+    "province": "City of Kigali",
+    "latitude": -1.93089,
+    "longitude": 30.06071,
+    "coordSource": "Wikidata (Q6405906)",
+    "summary": "Resting place of over 250,000 victims of the 1994 Genocide against the Tutsi, with a museum and memorial gardens.",
+    "description": "The memorial at Gisozi honours the victims of the 1994 Genocide against the Tutsi; more than 250,000 people are buried there. Its exhibitions explain the events that led to the genocide and serve as a place of remembrance and education. Since 2023 it has been part of the UNESCO World Heritage property of genocide memorial sites. Visitors are asked to behave with quiet respect.",
+    "howToGetThere": "Located in Gisozi, about a 10-minute drive from central Kigali; going by car or taxi is recommended.",
+    "bestTime": "Daily 9:00–17:00 (last entry 16:00); opens 13:00 on the last Saturday of the month (Umuganda)",
+    "officialUrl": "https://kgm.rw/",
+    "factSources": [
+      "https://en.wikipedia.org/wiki/Kigali_Genocide_Memorial",
+      "https://www.wikidata.org/wiki/Q6405906",
+      "https://kgm.rw/visit/",
+      "https://en.wikivoyage.org/wiki/Kigali"
+    ],
+    "image": {
+      "commonsPage": "https://commons.wikimedia.org/wiki/File:Grounds_of_Kigali_Genocide_Memorial_with_City_in_the_Distance_-_Kigali_-_Rwanda.jpg",
+      "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/33/Grounds_of_Kigali_Genocide_Memorial_with_City_in_the_Distance_-_Kigali_-_Rwanda.jpg/1280px-Grounds_of_Kigali_Genocide_Memorial_with_City_in_the_Distance_-_Kigali_-_Rwanda.jpg",
+      "author": "Adam Jones, Ph.D.",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+    }
+  },
+  {
+    "id": "inema-arts-center",
+    "name": "Inema Arts Center",
+    "nameRw": null,
+    "category": "City",
+    "district": "Gasabo",
+    "province": "City of Kigali",
+    "latitude": -1.94346,
+    "longitude": 30.0908,
+    "coordSource": "Wikipedia / Wikidata (Q107365835)",
+    "summary": "Contemporary art gallery and studio collective in Kigali showcasing painting, sculpture, music and dance.",
+    "description": "Inema was founded in 2012 by sibling painters to give Rwandan artists a platform and to showcase the country’s creative talent. Its gallery shows portraits, sculpture and other works by resident artists. The centre also runs workshops and classes, and hosts music, dance and craft activities.",
+    "howToGetThere": "In Kigali on KG 563 St (Kacyiru area); reachable by moto-taxi or taxi from the city centre.",
+    "bestTime": "Mon–Fri 10:00–20:00, weekends 10:00–14:00; closed public holidays",
+    "officialUrl": "https://inemaartcenter.com/",
+    "factSources": [
+      "https://en.wikipedia.org/wiki/Inema_Arts_Center",
+      "https://www.wikidata.org/wiki/Q107365835",
+      "https://en.wikivoyage.org/wiki/Kigali",
+      "https://inemaartcenter.com/visit/"
+    ],
+    "image": {
+      "commonsPage": "https://commons.wikimedia.org/wiki/File:Inema_Art_Center.jpg",
+      "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3a/Inema_Art_Center.jpg/1280px-Inema_Art_Center.jpg",
+      "author": "Jim Joel",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+    }
+  },
+  {
+    "id": "kandt-house-museum",
+    "name": "Kandt House Museum (former Natural History Museum)",
+    "nameRw": "Inzu Ndangamurage ya Richard Kandt",
+    "category": "Culture",
+    "district": "Nyarugenge",
+    "province": "City of Kigali",
+    "latitude": -1.94661,
+    "longitude": 30.05319,
+    "coordSource": "Wikidata (Q11295489)",
+    "summary": "Kigali’s oldest surviving colonial building, now a museum on pre-colonial life, German rule and early Kigali.",
+    "description": "Built in 1908 under Richard Kandt, the German resident who made Kigali the colonial capital, this is the only surviving building from that year. It became the Natural History Museum in 2004 and was renamed the Kandt House Museum in 2017. Exhibits cover pre-colonial Rwanda, the German colonial era and early Kigali, and an outdoor area keeps live snakes and young crocodiles. The garden is a good spot for city views.",
+    "howToGetThere": "On KN 90 St, about one kilometre from downtown Kigali.",
+    "bestTime": "Daily 9:00–17:00; opens 12:00 on Umuganda Saturdays; closed 7 April, 25 Dec and 1 Jan",
+    "officialUrl": "https://www.rwandaheritage.gov.rw/en/museum-and-heritages-sites-management-division-1",
+    "factSources": [
+      "https://en.wikipedia.org/wiki/Kandt_House_Museum",
+      "https://www.wikidata.org/wiki/Q11295489",
+      "https://www.rwandaheritage.gov.rw/en/museum-and-heritages-sites-management-division-1",
+      "https://www.rwandaheritage.gov.rw/en/visit-national-museums",
+      "https://en.wikivoyage.org/wiki/Kigali"
+    ],
+    "image": {
+      "commonsPage": "https://commons.wikimedia.org/wiki/File:Kandt_House_Museum_(8).jpg",
+      "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/5d/Kandt_House_Museum_%288%29.jpg/1280px-Kandt_House_Museum_%288%29.jpg",
+      "author": "Adygrafix250",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+    }
+  },
+  {
+    "id": "kimironko-market",
+    "name": "Kimironko Market",
+    "nameRw": null,
+    "category": "City",
+    "district": "Gasabo",
+    "province": "City of Kigali",
+    "latitude": -1.94977,
+    "longitude": 30.12629,
+    "coordSource": "OpenStreetMap (way 106506354)",
+    "summary": "Kigali’s big, busy local market for fresh produce, kitenge fabric with tailors, crafts and second-hand clothes.",
+    "description": "Kimironko is a large Kigali market and a lively window on everyday city life. Stalls sell fruit, vegetables, grains and household goods alongside second-hand clothing, crafts and colourful kitenge fabric. Tailors on site can make clothes to order from fabric bought in the market.",
+    "howToGetThere": "Next to Kimironko bus station in Gasabo; moto-taxis and taxis know it well.",
+    "bestTime": "Open daily; weekday mornings are calmer, afternoons livelier",
+    "officialUrl": null,
+    "factSources": [
+      "https://www.wikidata.org/wiki/Q123137145",
+      "https://www.openstreetmap.org/way/106506354",
+      "https://en.wikivoyage.org/wiki/Kigali",
+      "https://airial.travel/attractions/rwanda/kigali/kimironko-market-kigali-C1WRWA8F"
+    ],
+    "image": {
+      "commonsPage": "https://commons.wikimedia.org/wiki/File:%D7%94%D7%A9%D7%95%D7%A7_%D7%94%D7%9E%D7%A8%D7%9B%D7%96%D7%99_%D7%A7%D7%99%D7%9E%D7%99%D7%A8%D7%95%D7%A0%D7%A7%D7%95_%D7%91%D7%A7%D7%99%D7%92%D7%90%D7%9C%D7%99_%D7%91%D7%99%D7%A8%D7%AA_%D7%A8%D7%95%D7%90%D7%A0%D7%93%D7%94_(15).jpg",
+      "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d3/%D7%94%D7%A9%D7%95%D7%A7_%D7%94%D7%9E%D7%A8%D7%9B%D7%96%D7%99_%D7%A7%D7%99%D7%9E%D7%99%D7%A8%D7%95%D7%A0%D7%A7%D7%95_%D7%91%D7%A7%D7%99%D7%92%D7%90%D7%9C%D7%99_%D7%91%D7%99%D7%A8%D7%AA_%D7%A8%D7%95%D7%90%D7%A0%D7%93%D7%94_%2815%29.jpg/1280px-%D7%94%D7%A9%D7%95%D7%A7_%D7%94%D7%9E%D7%A8%D7%9B%D7%96%D7%99_%D7%A7%D7%99%D7%9E%D7%99%D7%A8%D7%95%D7%A0%D7%A7%D7%95_%D7%91%D7%A7%D7%99%D7%92%D7%90%D7%9C%D7%99_%D7%91%D7%99%D7%A8%D7%AA_%D7%A8%D7%95%D7%90%D7%A0%D7%93%D7%94_%2815%29.jpg",
+      "author": "Hanay",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+    }
+  },
+  {
+    "id": "nyamirambo",
+    "name": "Nyamirambo",
+    "nameRw": null,
+    "category": "City",
+    "district": "Nyarugenge",
+    "province": "City of Kigali",
+    "latitude": -1.99361,
+    "longitude": 30.04417,
+    "coordSource": "Wikipedia (Nyamirambo)",
+    "summary": "Lively, multicultural Kigali neighbourhood with a historic Muslim quarter, markets and women-led walking tours.",
+    "description": "Nyamirambo is a busy, colourful sector in southwest Kigali, known for its Muslim quarter and mix of homes, shops and mosques. The Nyamirambo Women’s Center runs guided walks past Biryogo market, hair salons, tailors and vegetable gardens, often ending with a home-cooked Rwandan lunch. Its hillsides also offer views across the city.",
+    "howToGetThere": "In southwest Kigali; walking tours start at the Nyamirambo Women’s Center on KN 7 Ave, opposite Biryogo market.",
+    "bestTime": "Morning (walking tours leave around 10:00 and end with lunch)",
+    "officialUrl": null,
+    "factSources": [
+      "https://en.wikipedia.org/wiki/Nyamirambo",
+      "https://en.wikivoyage.org/wiki/Kigali",
+      "https://www.newtimes.co.rw/article/118231/Lifestyle/touring-the-familiar-a-walk-through-nyamirambo/amp"
+    ],
+    "image": {
+      "commonsPage": "https://commons.wikimedia.org/wiki/File:Nyamirambo.jpg",
+      "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/6b/Nyamirambo.jpg/1280px-Nyamirambo.jpg",
+      "author": "GATETE Pacifique",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+    }
+  },
+  {
+    "id": "ethnographic-museum-huye",
+    "name": "Ethnographic Museum (Museum of Rwanda), Huye",
+    "nameRw": "Ingoro ndangamurage y’Imibereho y’abanyarwanda",
+    "category": "Culture",
+    "district": "Huye",
+    "province": "Southern Province",
+    "latitude": -2.58878,
+    "longitude": 29.74518,
+    "coordSource": "Wikidata (Q2110810)",
+    "summary": "Rwanda’s oldest national museum, with over 10,000 ethnographic and archaeological objects on traditional life.",
+    "description": "Formerly the National Museum of Rwanda, this museum in Huye (Butare) opened in 1989 with Belgian support. It holds East Africa’s ethnographic and archaeological collections, more than 10,000 objects plus early-1900s photographs of pre-colonial life. It is one of the best places to understand Rwanda’s traditional culture and crafts.",
+    "howToGetThere": "Minibuses (Volcano, Horizon, RITCO) run from Kigali to Huye; by car the 126 km trip takes about 3 hours.",
+    "bestTime": "Daily 9:00–17:00; opens 12:00 on Umuganda Saturdays; closed 7 April, 25 Dec and 1 Jan",
+    "officialUrl": "https://www.rwandaheritage.gov.rw/en/museum-and-heritages-sites-management-division-1",
+    "factSources": [
+      "https://en.wikipedia.org/wiki/Ethnographic_Museum_(Rwanda)",
+      "https://www.wikidata.org/wiki/Q2110810",
+      "https://www.rwandaheritage.gov.rw/en/museum-and-heritages-sites-management-division-1",
+      "https://www.rwandaheritage.gov.rw/en/visit-national-museums",
+      "https://en.wikivoyage.org/wiki/Butare"
+    ],
+    "image": {
+      "commonsPage": "https://commons.wikimedia.org/wiki/File:RwandaNationalMuseum.jpg",
+      "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/47/RwandaNationalMuseum.jpg/1280px-RwandaNationalMuseum.jpg",
+      "author": "Amakuru",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "http://creativecommons.org/licenses/by-sa/3.0/"
+    }
+  },
+  {
+    "id": "kings-palace-museum-nyanza",
+    "name": "King’s Palace Museum (Rukari), Nyanza",
+    "nameRw": "Inzu ndangamurage y'Umwami",
+    "category": "Culture",
+    "district": "Nyanza",
+    "province": "Southern Province",
+    "latitude": -2.3603,
+    "longitude": 29.7399,
+    "coordSource": "Wikidata (Q16678454)",
+    "summary": "Former royal seat with a rebuilt thatched palace, King Mutara III’s 1930s residence and long-horned Inyambo cattle.",
+    "description": "On Rukari hill in Nyanza, the museum recreates the traditional beehive-shaped royal palace of the 19th century and preserves the modern palace built in 1930–1933 for King Mutara III Rudahigwa. A herd of royal long-horned Inyambo cattle is kept here, tended and sung to by their keepers. The nearby Mwima hill holds the royal mausoleum.",
+    "howToGetThere": "Nyanza is about 88 km from Kigali, on the main road south 25 km north of Huye; the palace is a short moto ride from town.",
+    "bestTime": "Daily 9:00–17:00; opens 12:00 on Umuganda Saturdays; closed 7 April, 25 Dec and 1 Jan",
+    "officialUrl": "https://www.rwandaheritage.gov.rw/en/museum-and-heritages-sites-management-division-1",
+    "factSources": [
+      "https://en.wikipedia.org/wiki/King's_Palace_Museum_Rukari",
+      "https://www.wikidata.org/wiki/Q16678454",
+      "https://www.rwandaheritage.gov.rw/en/museum-and-heritages-sites-management-division-1",
+      "https://www.rwandaheritage.gov.rw/en/visit-national-museums",
+      "https://en.wikivoyage.org/wiki/Butare",
+      "https://visitrwanda.com/destinations/nyanza/"
+    ],
+    "image": {
+      "commonsPage": "https://commons.wikimedia.org/wiki/File:King%27s_palace_in_Nyanza.jpg",
+      "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/c/c3/King%27s_palace_in_Nyanza.jpg",
+      "author": "Guswen",
+      "license": "CC BY 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0"
+    }
+  },
+  {
+    "id": "lake-burera",
+    "name": "Lake Burera",
+    "nameRw": "Ikiyaga cya Burera",
+    "category": "Lakes",
+    "district": "Burera",
+    "province": "Northern Province",
+    "latitude": -1.43389,
+    "longitude": 29.77528,
+    "coordSource": "Wikidata (Q12360463)",
+    "summary": "Large highland lake below Mount Muhabura near Uganda, the bigger of Musanze’s twin lakes.",
+    "description": "Burera is the larger of the “twin lakes”, lying at about 1,860 m on the southern slopes of Mount Muhabura near the Uganda border. It drains into neighbouring Lake Ruhondo through the short, steep Ntaruka stream, which drops about 100 m and powers a hydroelectric plant. Several islands dot the lake.",
+    "howToGetThere": "About 25 km east of Musanze, which is around 2 hours by bus from Kigali.",
+    "bestTime": "Long dry season, June–September",
+    "officialUrl": null,
+    "factSources": [
+      "https://commons.wikimedia.org/wiki/File:View_of_burera_lake.jpg",
+      "https://en.wikipedia.org/wiki/Lake_Burera",
+      "https://www.wikidata.org/wiki/Q12360463",
+      "https://en.wikivoyage.org/wiki/Ruhengeri",
+      "https://en.wikivoyage.org/wiki/Akagera_National_Park"
+    ],
+    "image": {
+      "commonsPage": "https://commons.wikimedia.org/wiki/File:Lac_Burera.jpg",
+      "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c3/Lac_Burera.jpg/1280px-Lac_Burera.jpg",
+      "author": "Serge",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+    }
+  },
+  {
+    "id": "lake-ruhondo",
+    "name": "Lake Ruhondo",
+    "nameRw": "Ikiyaga cya Ruhondo",
+    "category": "Lakes",
+    "district": "Musanze",
+    "province": "Northern Province",
+    "latitude": -1.48639,
+    "longitude": 29.74889,
+    "coordSource": "Wikidata (Q15045797)",
+    "summary": "Volcanic lake on Musanze’s outskirts, twin of Lake Burera, still crossed by traditional small wooden boats.",
+    "description": "Ruhondo formed when lava from the Sabyinyo volcano flowed across and blocked a river valley, and it sits just below its twin, Lake Burera, separated by a narrow strip of land. It straddles Burera, Musanze and Gakenke districts and drains southwest via the Mukungwa River. Small wooden boats are still the main way to get around the lake.",
+    "howToGetThere": "On the outskirts of Musanze town, which buses reach from Kigali in about 2 hours.",
+    "bestTime": "Long dry season, June–September",
+    "officialUrl": null,
+    "factSources": [
+      "https://en.wikipedia.org/wiki/Lake_Ruhondo",
+      "https://www.wikidata.org/wiki/Q15045797",
+      "https://en.wikivoyage.org/wiki/Ruhengeri",
+      "https://en.wikivoyage.org/wiki/Akagera_National_Park"
+    ],
+    "image": {
+      "commonsPage": "https://commons.wikimedia.org/wiki/File:Ruhondo_Lake_Sunset.jpg",
+      "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/89/Ruhondo_Lake_Sunset.jpg/1280px-Ruhondo_Lake_Sunset.jpg",
+      "author": "Joseph Lionceau",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+    }
+  },
+  {
+    "id": "musanze-caves",
+    "name": "Musanze Caves",
+    "nameRw": null,
+    "category": "Nature",
+    "district": "Musanze",
+    "province": "Northern Province",
+    "latitude": -1.50368,
+    "longitude": 29.61323,
+    "coordSource": "OpenStreetMap (node 3928316949, main entrance)",
+    "summary": "A 2 km lava cave formed by Bisoke and Sabyinyo eruptions, with a huge bat-filled entrance and shafts of light.",
+    "description": "Musanze Cave runs for about 2 km through layers of basalt lava from the Bisoke and Sabyinyo volcanoes. It has 31 entrances, mostly created by roof collapses that let beams of light inside, and its large main entrance holds a bat colony. The cave sheltered people during wars over centuries and was a massacre site during the genocide, so visitors are asked to be respectful.",
+    "howToGetThere": "Near Musanze town (about 2 hours by bus from Kigali); visits are by guided tour only, booked at an RDB office or through a tour operator.",
+    "bestTime": "Year-round by guided tour (about 2.5 hours)",
+    "officialUrl": "https://visitrwanda.com/interests/caving/",
+    "factSources": [
+      "https://visitrwanda.com/interests/caving/",
+      "https://www.openstreetmap.org/node/3928316949",
+      "https://en.wikivoyage.org/wiki/Ruhengeri"
+    ],
+    "image": {
+      "commonsPage": "https://commons.wikimedia.org/wiki/File:Musanze_Cave.jpg",
+      "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/49/Musanze_Cave.jpg/1280px-Musanze_Cave.jpg",
+      "author": "Joseph Lionceau",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+    }
+  },
+  {
+    "id": "gishwati-mukura-national-park",
+    "name": "Gishwati-Mukura National Park",
+    "nameRw": null,
+    "category": "Nature",
+    "district": "Rutsiro",
+    "province": "Western Province",
+    "latitude": -1.81682,
+    "longitude": 29.36953,
+    "coordSource": "OpenStreetMap (way 1330341761, Gishwati Forest)",
+    "summary": "Rwanda’s newest national park: two restored forests near Lake Kivu with chimpanzees, monkeys and rich birdlife.",
+    "description": "Gishwati-Mukura joins two forest remnants that were heavily cleared in the 1990s and have since been restored. It became a national park in 2015 and opened to visitors in 2019. Gishwati holds a small chimpanzee community plus golden, L’Hoest’s and blue monkeys, and over 230 bird species. Guided hikes, waterfalls and community visits such as tea and beekeeping are offered.",
+    "howToGetThere": "In northwestern Rwanda, not far from Lake Kivu; visits are guided nature hikes, including chimpanzee and monkey tracking.",
+    "bestTime": "Long dry season, June–September",
+    "officialUrl": "https://visitrwanda.com/destinations/gishwati-mukura-national-park-2/",
+    "factSources": [
+      "https://visitrwanda.com/destinations/gishwati-mukura-national-park-2/",
+      "https://en.wikipedia.org/wiki/Gishwati_Forest",
+      "https://www.wikidata.org/wiki/Q134533238",
+      "https://www.openstreetmap.org/way/1330341761",
+      "https://en.wikivoyage.org/wiki/Akagera_National_Park"
+    ],
+    "image": {
+      "commonsPage": "https://commons.wikimedia.org/wiki/File:Gishwati_Natural_Forest_01.jpg",
+      "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d1/Gishwati_Natural_Forest_01.jpg/1280px-Gishwati_Natural_Forest_01.jpg",
+      "author": "Andr96",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+    }
+  },
+  {
+    "id": "kigali-convention-centre",
+    "name": "Kigali Convention Centre",
+    "nameRw": null,
+    "category": "City",
+    "district": "Gasabo",
+    "province": "City of Kigali",
+    "latitude": -1.95472,
+    "longitude": 30.09389,
+    "coordSource": "Wikidata (Q25043410)",
+    "summary": "Kigali’s landmark domed convention centre, inspired by the Nyanza royal palace and lit in national colours at night.",
+    "description": "Completed in 2016, the Kigali Convention Centre is the city’s best-known modern landmark. Its dome echoes traditional beehive-shaped homes and the rebuilt King’s Palace in Nyanza, and at night it glows in changing colours, often Rwanda’s national colours. The complex includes a 2,600-seat auditorium, the Radisson Blu hotel and an IT park.",
+    "howToGetThere": "On KN 5 Rd beside the KG 2 roundabout, about 6 km west of Kigali International Airport.",
+    "bestTime": "After dark, when the dome is lit up",
+    "officialUrl": "https://www.kcc.rw/",
+    "factSources": [
+      "https://en.wikipedia.org/wiki/Kigali_Convention_Centre",
+      "https://www.wikidata.org/wiki/Q25043410",
+      "https://www.kcc.rw/"
+    ],
+    "image": {
+      "commonsPage": "https://commons.wikimedia.org/wiki/File:An_aerial_of_Kigali_Convention_Center_on_June_19,_2019._Photo_by_Emmanuel_Kwizera.jpg",
+      "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/43/An_aerial_of_Kigali_Convention_Center_on_June_19%2C_2019._Photo_by_Emmanuel_Kwizera.jpg/1280px-An_aerial_of_Kigali_Convention_Center_on_June_19%2C_2019._Photo_by_Emmanuel_Kwizera.jpg",
+      "author": "Emmanuelkwizera",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+    }
+  },
+  {
+    "id": "kwigira-museum-rwesero",
+    "name": "Kwigira Museum (former Rwesero Art Museum)",
+    "nameRw": null,
+    "category": "Culture",
+    "district": "Nyanza",
+    "province": "Southern Province",
+    "latitude": -2.36908,
+    "longitude": 29.74112,
+    "coordSource": "Wikidata (Q2110327)",
+    "summary": "Unfinished 1950s royal palace on Rwesero hill, now a museum on Rwanda’s home-grown solutions like Gacaca and Umuganda.",
+    "description": "The palace on Rwesero hill was started in 1957 for King Mutara III Rudahigwa, who died before he could live in it. It later housed courts and government offices and became an art museum in 2006. Today, as the Kwigira Museum, it presents Rwanda’s “Home Grown Initiatives” such as Gacaca courts, Umuganda community work and Girinka.",
+    "howToGetThere": "On Rwesero hill in Nyanza town; Nyanza lies about 88 km south of Kigali on the main road towards Huye.",
+    "bestTime": "Daily 9:00–17:00; opens 12:00 on Umuganda Saturdays; closed 7 April, 25 Dec and 1 Jan",
+    "officialUrl": "https://www.rwandaheritage.gov.rw/en/museum-and-heritages-sites-management-division-1",
+    "factSources": [
+      "https://www.rwandaheritage.gov.rw/en/museum-and-heritages-sites-management-division-1",
+      "https://www.rwandaheritage.gov.rw/en/visit-national-museums",
+      "https://en.wikipedia.org/wiki/Rwesero_Art_Museum",
+      "https://www.wikidata.org/wiki/Q2110327",
+      "https://en.wikivoyage.org/wiki/Butare"
+    ],
+    "image": null
+  },
+  {
+    "id": "campaign-against-genocide-museum",
+    "name": "Campaign Against Genocide Museum",
+    "nameRw": null,
+    "category": "Culture",
+    "district": "Gasabo",
+    "province": "City of Kigali",
+    "latitude": -1.95262,
+    "longitude": 30.09891,
+    "coordSource": "Wikidata (Q107315475)",
+    "summary": "Museum in Rwanda’s Parliament building telling how the RPA halted the 1994 Genocide against the Tutsi.",
+    "description": "Housed in the Parliament building, where 600 RPA soldiers were stationed from late 1993, the museum documents the military campaign to stop the 1994 Genocide against the Tutsi and rescue civilians. Maps trace the routes of RPA units, and the building still bears gunshot and grenade scars. Outside are bunkers, trenches and a machine-gun monument.",
+    "howToGetThere": "In Kimihurura, about 800 m behind the Kigali Convention Centre roundabout and 4.9 km (about 9 minutes) from Kigali International Airport.",
+    "bestTime": "Daily 9:00–17:00; opens 12:00 on Umuganda Saturdays; closed 7 April, 25 Dec and 1 Jan",
+    "officialUrl": "https://www.rwandaheritage.gov.rw/en/museum-and-heritages-sites-management-division-1",
+    "factSources": [
+      "https://commons.wikimedia.org/wiki/File:The_parliament_of_Rwanda_in_Kigali_stands_a_tall,_scarred_with_gunshot_holes_and_grenade_wounds.jpg",
+      "https://en.wikipedia.org/wiki/Campaign_Against_Genocide_Museum",
+      "https://www.wikidata.org/wiki/Q107315475",
+      "https://www.rwandaheritage.gov.rw/en/museum-and-heritages-sites-management-division-1",
+      "https://www.rwandaheritage.gov.rw/en/visit-national-museums",
+      "https://en.wikivoyage.org/wiki/Kigali"
+    ],
+    "image": {
+      "commonsPage": "https://commons.wikimedia.org/wiki/File:The_parliament_of_Rwanda_in_Kigali_stands_a_tall,_scarred_with_gunshot_holes_and_grenade_wounds.jpg",
+      "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/76/The_parliament_of_Rwanda_in_Kigali_stands_a_tall%2C_scarred_with_gunshot_holes_and_grenade_wounds.jpg/1280px-The_parliament_of_Rwanda_in_Kigali_stands_a_tall%2C_scarred_with_gunshot_holes_and_grenade_wounds.jpg",
+      "author": "Jim Joel",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+    }
+  },
+  {
+    "id": "murambi-genocide-memorial",
+    "name": "Murambi Genocide Memorial Centre",
+    "nameRw": "Urwibutso rwa Jenoside rwa Murambi",
+    "category": "Culture",
+    "district": "Nyamagabe",
+    "province": "Southern Province",
+    "latitude": -2.4544,
+    "longitude": 29.5684,
+    "coordSource": "Wikidata (Q5964053)",
+    "summary": "Former technical school where thousands of Tutsi were killed in April 1994; now a national genocide memorial.",
+    "description": "In April 1994 Tutsi from the surrounding area were directed to Murambi Technical School with false promises of protection, and many thousands were murdered there. Founded as a memorial in 1995, the site contains mass graves and exhibits about the genocide in the former Gikongoro region. It is one of four memorials inscribed as a UNESCO World Heritage Site in 2023. The memorial is deeply affecting; visitors should be prepared and respectful.",
+    "howToGetThere": "Near Nyamagabe, about 20 minutes west of Huye on the road to Cyangugu; regular buses reach Nyamagabe, 3 km from the signposted site.",
+    "bestTime": "Year-round; visit with time for reflection",
+    "officialUrl": "https://genocidearchiverwanda.org.rw/Murambi_Memorial",
+    "factSources": [
+      "https://en.wikipedia.org/wiki/Murambi_Genocide_Memorial_Centre",
+      "https://www.wikidata.org/wiki/Q5964053",
+      "https://en.wikivoyage.org/wiki/Butare"
+    ],
+    "image": {
+      "commonsPage": "https://commons.wikimedia.org/wiki/File:Location_of_Mass_Grave_Murambi_Genocide_Memorial_Site.jpg",
+      "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7e/Location_of_Mass_Grave_Murambi_Genocide_Memorial_Site.jpg/1280px-Location_of_Mass_Grave_Murambi_Genocide_Memorial_Site.jpg",
+      "author": "Adam Jones from Kelowna, BC, Canada",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0"
+    }
+  },
+  {
+    "id": "nyamata-genocide-memorial",
+    "name": "Nyamata Genocide Memorial",
+    "nameRw": "Urwibutso rwa Jenoside rwa Nyamata",
+    "category": "Culture",
+    "district": "Bugesera",
+    "province": "Eastern Province",
+    "latitude": -2.14899,
+    "longitude": 30.09369,
+    "coordSource": "Wikidata (Q24964550)",
+    "summary": "Former church south of Kigali where about 10,000 people were killed in 1994; a UNESCO-listed memorial.",
+    "description": "In 1994 thousands of Tutsi sought refuge in Nyamata’s church and were killed there; the church is preserved with victims’ clothing and bullet-marked walls. Crypts behind it hold the remains of tens of thousands of people from the area. Since 2023 it has been part of the UNESCO World Heritage property of genocide memorial sites. Visitors should be respectful; photography requires permission.",
+    "howToGetThere": "In Nyamata town, roughly 30–39 km south of Kigali by road.",
+    "bestTime": "Open 7 days a week; free entry (donations welcome)",
+    "officialUrl": "https://genocidearchiverwanda.org.rw/Nyamata_Memorial",
+    "factSources": [
+      "https://en.wikipedia.org/wiki/Nyamata_Genocide_Memorial_Centre",
+      "https://www.wikidata.org/wiki/Q24964550",
+      "https://en.wikivoyage.org/wiki/Nyamata"
+    ],
+    "image": {
+      "commonsPage": "https://commons.wikimedia.org/wiki/File:Nyamata_Genocide_Memorial_Church_-_Flickr_-_Dave_Proffer_(11).jpg",
+      "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/48/Nyamata_Genocide_Memorial_Church_-_Flickr_-_Dave_Proffer_%2811%29.jpg/1280px-Nyamata_Genocide_Memorial_Church_-_Flickr_-_Dave_Proffer_%2811%29.jpg",
+      "author": "Dave Proffer",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0"
+    }
+  }
+]

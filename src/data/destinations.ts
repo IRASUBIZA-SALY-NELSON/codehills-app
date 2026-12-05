@@ -1,40 +1,69 @@
-import { exploreStories } from './data';
+/**
+ * Places shown on the map. Source of truth: `content/places.json`
+ * (researched; coordinates from Wikipedia/Wikidata/OpenStreetMap, photos
+ * from Wikimedia Commons with their licences). The backend seeds the same
+ * file from `umucocore-backend/backend/prisma/data/places.json`.
+ */
+import raw from './content/places.json';
 import { destinationCategories } from './categories';
-import { resolveImageKey } from './imageAliases';
+import type { ImageKey } from './images';
 import type { Destination, DestinationCategory } from '../types';
 
-function categoryFor(title: string, category: string): DestinationCategory {
-  const hay = `${title} ${category}`.toLowerCase();
-  if (hay.includes('lake') || hay.includes('falls') || hay.includes('marsh')) return 'Lakes';
-  if (hay.includes('kigali') || hay.includes('stadium') || hay.includes('museum') || hay.includes('church')) {
-    return 'City';
-  }
-  if (
-    hay.includes('park') ||
-    hay.includes('forest') ||
-    hay.includes('mountain') ||
-    hay.includes('hill') ||
-    hay.includes('safari') ||
-    hay.includes('cyumweru')
-  ) {
-    return 'Nature';
-  }
-  return 'Culture';
+interface RawPlace {
+  id: string;
+  name: string;
+  nameRw: string | null;
+  category: string;
+  district: string | null;
+  province: string | null;
+  latitude: number;
+  longitude: number;
+  summary: string;
+  description: string;
+  howToGetThere: string | null;
+  bestTime: string | null;
+  officialUrl: string | null;
+  factSources: string[];
+  image: { commonsPage: string; imageUrl: string; author: string; license: string; licenseUrl?: string } | null;
 }
+
+/** Bundled photo used while the remote image loads, or when it can't. */
+const FALLBACK_IMAGE: Record<DestinationCategory, ImageKey> = {
+  Nature: 'volcanoes',
+  Lakes: 'lakeKivu',
+  Culture: 'exploreRoyalCourt',
+  City: 'kigali',
+};
 
 export { destinationCategories };
 
-export const mockDestinations: Destination[] = exploreStories.map((s) => ({
-  id: s.id,
-  name: s.title,
-  category: categoryFor(s.title, s.category),
-  summary: s.description,
-  description: `${s.description} Location: ${s.location}.`,
-  latitude: s.latitude,
-  longitude: s.longitude,
-  image: resolveImageKey(s.imageKey),
-  isDemo: false,
-}));
+export function toDestination(p: RawPlace): Destination {
+  const category = p.category as DestinationCategory;
+  return {
+    id: p.id,
+    name: p.name,
+    nameRw: p.nameRw,
+    category,
+    summary: p.summary,
+    description: p.description,
+    latitude: p.latitude,
+    longitude: p.longitude,
+    district: p.district,
+    province: p.province,
+    howToGetThere: p.howToGetThere,
+    bestTime: p.bestTime,
+    officialUrl: p.officialUrl,
+    sources: p.factSources,
+    image: FALLBACK_IMAGE[category] ?? 'hills',
+    imageUrl: p.image?.imageUrl,
+    imageCredit: p.image
+      ? { author: p.image.author, license: p.image.license, licenseUrl: p.image.licenseUrl, sourceUrl: p.image.commonsPage }
+      : null,
+    isDemo: false,
+  };
+}
+
+export const mockDestinations: Destination[] = (raw as RawPlace[]).map(toDestination);
 
 export const getDestinationById = (id: string): Destination | undefined =>
   mockDestinations.find((d) => d.id === id);

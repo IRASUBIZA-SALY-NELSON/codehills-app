@@ -11,8 +11,11 @@ import { AppText } from '../components/AppText';
 import { useRootNav } from '../hooks/useRootNav';
 import { useApp } from '../hooks/AppContext';
 import { useDestinations } from '../hooks/useResource';
+import { useDebouncedValue } from '../hooks/useDebouncedValue';
+import { SearchBar } from '../components/SearchBar';
+import { filterPlaces } from '../utils/listFilters';
 
-const FILTERS = ['All', 'Nature', 'Lakes', 'Culture', 'City'];
+const CATEGORY_ORDER = ['Nature', 'Lakes', 'Culture', 'City'];
 
 /** Screen 11: map of Rwanda with markers, category filters and destination cards. */
 export default function MapScreen() {
@@ -21,17 +24,30 @@ export default function MapScreen() {
   const destinations = useDestinations();
   const [filter, setFilter] = useState('All');
   const [selectedId, setSelectedId] = useState<string | undefined>();
+  const [search, setSearch] = useState('');
+  const query = useDebouncedValue(search);
+
+  // Only offer categories that have places.
+  const filters = useMemo(() => {
+    const present = new Set(destinations.data.map((d) => d.category));
+    return ['All', ...CATEGORY_ORDER.filter((c) => present.has(c as never))];
+  }, [destinations.data]);
 
   const visible = useMemo(
-    () => destinations.data.filter((d) => filter === 'All' || d.category === filter),
-    [destinations.data, filter],
+    () => filterPlaces(destinations.data, { query, category: filter }),
+    [destinations.data, filter, query],
   );
+
+  const selected = visible.find((d) => d.id === selectedId);
 
   return (
     <Screen>
-      <ScreenHeader title="Explore Rwanda" subtitle="Places to discover. Approximate marker positions." showBack />
+      <ScreenHeader title="Explore Rwanda" subtitle={`${destinations.data.length} places to discover`} showBack />
+      <View style={styles.search}>
+        <SearchBar value={search} onChangeText={setSearch} placeholder="Search places or districts" />
+      </View>
       <View style={styles.chips}>
-        <ChipRow options={FILTERS} value={filter} onChange={(f) => { setFilter(f); setSelectedId(undefined); }} />
+        <ChipRow options={filters} value={filter} onChange={(f) => { setFilter(f); setSelectedId(undefined); }} />
       </View>
 
       {destinations.loading ? (
@@ -46,15 +62,38 @@ export default function MapScreen() {
             onSelect={setSelectedId}
             height={270}
           />
-          <AppText variant="caption" color={colors.muted} style={styles.note}>
-            Marker positions are approximate.
+          <AppText variant="caption" color={colors.muted} style={styles.note} accessibilityLiveRegion="polite">
+            {visible.length} {visible.length === 1 ? 'place' : 'places'}
+            {query || filter !== 'All' ? ' match' : ''}
           </AppText>
+
+          {/* Tapping a pin shows that place right under the map. */}
+          {selected ? (
+            <View style={{ marginTop: 10 }}>
+              <DestinationCard
+                destination={selected}
+                selected
+                saved={data.savedPlaces.includes(selected.id)}
+                onToggleSaved={() => toggleSavedPlace(selected.id)}
+                onPress={() => navigation.navigate('DestinationDetails', { destinationId: selected.id })}
+              />
+            </View>
+          ) : null}
 
           <View style={{ marginTop: 14 }}>
             {visible.length === 0 ? (
-              <EmptyState icon="location-outline" title="No places in this category" message="Try another category." actionLabel="Show all" onAction={() => setFilter('All')} />
+              <EmptyState
+                icon="location-outline"
+                title="No places found"
+                message="Try another search or category."
+                actionLabel="Clear filters"
+                onAction={() => {
+                  setFilter('All');
+                  setSearch('');
+                }}
+              />
             ) : (
-              visible.map((d) => (
+              visible.filter((d) => d.id !== selectedId).map((d) => (
                 <DestinationCard
                   key={d.id}
                   destination={d}
@@ -76,6 +115,7 @@ export default function MapScreen() {
 }
 
 const styles = StyleSheet.create({
+  search: { paddingHorizontal: 20, marginBottom: 10 },
   chips: { marginBottom: 12 },
   scroll: { paddingHorizontal: 20, paddingBottom: 24 },
   note: { marginTop: 8, marginLeft: 4 },

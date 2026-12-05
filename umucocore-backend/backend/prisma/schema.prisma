@@ -182,15 +182,28 @@ model Story {
 }
 
 model Destination {
-  id          String              @id
-  name        String
-  category    DestinationCategory
-  summary     String
-  description String
-  latitude    Float
-  longitude   Float
-  imageKey    String?
-  imageUrl    String?
+  id            String              @id
+  name          String
+  nameRw        String?
+  category      DestinationCategory
+  summary       String
+  description   String
+  latitude      Float
+  longitude     Float
+  district      String?
+  province      String?
+  howToGetThere String?
+  bestTime      String?
+  officialUrl   String?
+  /// URLs the facts come from
+  sources       String[]            @default([])
+  imageKey      String?
+  imageUrl      String?
+  /// Photo attribution (e.g. Wikimedia Commons)
+  imageAuthor     String?
+  imageLicense    String?
+  imageLicenseUrl String?
+  imageSourceUrl  String?
   isDemo      Boolean             @default(false)
   isPublished Boolean             @default(true)
   createdAt   DateTime            @default(now())

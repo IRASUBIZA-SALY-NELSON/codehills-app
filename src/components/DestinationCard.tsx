@@ -29,7 +29,7 @@ export function DestinationCard({ destination, selected = false, saved, onToggle
             {destination.name}
           </AppText>
           <AppText variant="caption" color={colors.caramel} style={styles.cat}>
-            {destination.category}
+            {[destination.category, destination.district].filter(Boolean).join(' · ')}
           </AppText>
           <AppText variant="small" color={colors.muted} numberOfLines={2}>
             {destination.summary}

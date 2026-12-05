@@ -42,8 +42,10 @@ interface ApiProduct {
 }
 
 interface ApiDestination {
-  id: string; name: string; category: string; summary: string; description: string;
-  latitude: number; longitude: number; imageKey?: string; imageUrl?: string; isDemo: boolean;
+  id: string; name: string; nameRw?: string | null; category: string; summary: string; description: string;
+  latitude: number; longitude: number; district?: string | null; province?: string | null;
+  howToGetThere?: string | null; bestTime?: string | null; officialUrl?: string | null; sources?: string[];
+  imageKey?: string; imageUrl?: string; imageCredit?: Destination['imageCredit']; isDemo: boolean;
 }
 
 interface ApiEvent {
@@ -106,13 +108,21 @@ function mapDestination(d: ApiDestination): Destination {
   return {
     id: d.id,
     name: d.name,
+    nameRw: d.nameRw ?? null,
     category: d.category as Destination['category'],
     summary: d.summary,
     description: d.description,
     latitude: d.latitude,
     longitude: d.longitude,
+    district: d.district ?? null,
+    province: d.province ?? null,
+    howToGetThere: d.howToGetThere ?? null,
+    bestTime: d.bestTime ?? null,
+    officialUrl: d.officialUrl ?? null,
+    sources: d.sources ?? [],
     image: (d.imageKey ?? 'hills') as ImageKey,
-    imageUrl: d.imageUrl,
+    imageUrl: d.imageUrl ?? undefined,
+    imageCredit: d.imageCredit ?? null,
     isDemo: d.isDemo,
   };
 }

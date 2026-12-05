@@ -201,8 +201,8 @@ export interface FilterablePlace {
   name: string;
   category: string;
   summary?: string;
-  district?: string;
-  province?: string;
+  district?: string | null;
+  province?: string | null;
   nameRw?: string | null;
 }
 

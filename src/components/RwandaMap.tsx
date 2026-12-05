@@ -45,10 +45,13 @@ function FallbackMap({ destinations, selectedId, onSelect, height, note }: Props
             accessibilityLabel={`Show ${d.name}`}
             style={[styles.marker, { left: `${Math.min(92, Math.max(2, x * 100))}%`, top: `${Math.min(86, Math.max(4, y * 100))}%` }]}
           >
-            <Ionicons name="location" size={active ? 34 : 26} color={active ? colors.chocolate : colors.caramel} />
-            <AppText variant="caption" color={colors.chocolate} style={styles.markerLabel} numberOfLines={1}>
-              {d.name}
-            </AppText>
+            <Ionicons name="location" size={active ? 34 : 24} color={active ? colors.chocolate : colors.caramel} />
+            {/* With many places, labels would overlap: show only the selected one. */}
+            {(active || destinations.length <= 6) && (
+              <AppText variant="caption" color={colors.chocolate} style={styles.markerLabel} numberOfLines={1}>
+                {d.name}
+              </AppText>
+            )}
           </Pressable>
         );
       })}
@@ -134,7 +137,7 @@ export function RwandaMap(props: Props) {
     <FallbackMap
       {...props}
       height={height}
-      note={Maps === null ? 'Simple map (approximate positions)' : 'Simple map (approximate positions). Tap the globe for the full map.'}
+      note={Maps === null ? 'Simple map. Tap a pin to see its name' : 'Simple map. Tap a pin to see its name. Tap the globe for the full map.'}
     />
   );
 
