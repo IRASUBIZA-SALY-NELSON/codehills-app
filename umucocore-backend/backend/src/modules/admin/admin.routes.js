@@ -19,6 +19,7 @@ router.patch('/users/:id', ctrl.updateUser);
 // Orders
 router.get('/orders', ctrl.listOrders);
 router.patch('/orders/:id', ctrl.updateOrder);
+router.post('/orders/:id/resend-email', ctrl.resendOrderEmails);
 
 // Content collections
 for (const [name, collection] of Object.entries(collections)) {

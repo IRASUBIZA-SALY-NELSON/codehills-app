@@ -10,14 +10,22 @@ import { useRootNav } from '../hooks/useRootNav';
 import { useApp } from '../hooks/AppContext';
 import { formatDate, formatRwf } from '../utils/format';
 
-/** Lists the (demo) orders placed on this device. */
+const STATUS: Record<string, string> = {
+  pending: 'Request received',
+  confirmed: 'Confirmed',
+  fulfilled: 'Fulfilled',
+  delivered: 'Fulfilled',
+  cancelled: 'Cancelled',
+};
+
+/** Lists the pre-order requests placed from this device or account. */
 export default function MyOrdersScreen() {
   const navigation = useRootNav();
   const { data } = useApp();
 
   return (
     <Screen padBottom>
-      <ScreenHeader title="My Orders" subtitle="Demo orders on this device" showBack />
+      <ScreenHeader title="My Orders" subtitle="Your pre-order requests" showBack />
       <FlatList
         data={data.orders}
         keyExtractor={(o) => o.id}
@@ -35,7 +43,7 @@ export default function MyOrdersScreen() {
                 {formatDate(item.createdAt)} · {item.lines.reduce((n, l) => n + l.quantity, 0)} items
               </AppText>
               <AppText variant="small" color={colors.caramel} style={{ fontFamily: 'Outfit_700Bold', marginTop: 2 }}>
-                {formatRwf(item.totalRwf)} · Demo order
+                {formatRwf(item.totalRwf)} · {STATUS[item.status] ?? 'Request received'}
               </AppText>
             </View>
             <Ionicons name="chevron-forward" size={18} color={colors.muted} />
@@ -45,7 +53,7 @@ export default function MyOrdersScreen() {
           <EmptyState
             icon="receipt-outline"
             title="No orders yet"
-            message="Place a demo order from the shop to see it here."
+            message="Request a pre-order from the shop to see it here."
             actionLabel="Browse the shop"
             onAction={() => navigation.navigate('Main', { screen: 'Shop' })}
           />

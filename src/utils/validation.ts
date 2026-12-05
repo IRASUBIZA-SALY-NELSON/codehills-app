@@ -11,6 +11,13 @@ export function validateContact(value: string): string | undefined {
   return undefined;
 }
 
+export function validateEmail(value: string): string | undefined {
+  const v = value.trim();
+  if (!v) return 'Enter your email address';
+  if (v.length > 254 || !isEmail(v)) return 'Enter a valid email address';
+  return undefined;
+}
+
 export function validatePassword(value: string): string | undefined {
   if (!value) return 'Enter your password';
   if (value.length < 6) return 'Use at least 6 characters';

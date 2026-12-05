@@ -1,6 +1,6 @@
 type BadgeVariant = 'olive' | 'ochre' | 'danger' | 'muted';
 
-const OLIVE = new Set(['delivered', 'paid', 'active', 'published', 'completed', 'true']);
+const OLIVE = new Set(['delivered', 'fulfilled', 'confirmed', 'sent', 'paid', 'active', 'published', 'completed', 'true']);
 const OCHRE = new Set(['placed', 'new', 'pending']);
 const DANGER = new Set(['cancelled', 'canceled', 'failed', 'false']);
 

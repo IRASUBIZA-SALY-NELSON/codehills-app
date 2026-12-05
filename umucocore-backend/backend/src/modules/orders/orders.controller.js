@@ -3,14 +3,24 @@ import { asyncHandler, ok, created } from '../../utils/http.js';
 import { notFound } from '../../utils/errors.js';
 import { createOrder, formatOrder } from './orders.service.js';
 
+/** The Idempotency-Key header, only when it has the same safe format as the body field. */
+function headerKey(req) {
+  const v = req.get('Idempotency-Key');
+  return v && /^[A-Za-z0-9_-]{8,100}$/.test(v) ? v : undefined;
+}
+
 export const placeOrder = asyncHandler(async (req, res) => {
-  const order = await createOrder({
+  const { order, duplicate } = await createOrder({
     userId: req.user?.id ?? null,
+    customer: req.body.customer,
     lines: req.body.lines,
     delivery: req.body.delivery,
+    note: req.body.note,
+    idempotencyKey: req.body.idempotencyKey ?? headerKey(req),
     paymentMethod: req.body.paymentMethod,
   });
-  created(res, order, 'Order placed successfully');
+  if (duplicate) return ok(res, order, 'Pre-order request already received');
+  created(res, order, 'Pre-order request received');
 });
 
 export const listOrders = asyncHandler(async (req, res) => {

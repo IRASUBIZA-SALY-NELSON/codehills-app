@@ -1,8 +1,15 @@
 import { prisma } from '../../config/database.js';
 import { asyncHandler, ok } from '../../utils/http.js';
 import { badRequest, notFound } from '../../utils/errors.js';
+import { deliverOrderEmails } from '../orders/orders.emails.js';
+import { isMailConfigured } from '../../config/mailer.js';
 
-export const ORDER_STATUSES = ['placed', 'preparing', 'shipped', 'delivered', 'cancelled'];
+/**
+ * Pre-order lifecycle: pending → confirmed → fulfilled (or cancelled).
+ * The older delivery statuses stay valid for orders created before the
+ * pre-order flow.
+ */
+export const ORDER_STATUSES = ['pending', 'confirmed', 'fulfilled', 'cancelled', 'placed', 'preparing', 'shipped', 'delivered'];
 export const PAYMENT_STATUSES = ['unpaid', 'pending', 'paid', 'failed'];
 export const USER_ROLES = ['user', 'admin'];
 
@@ -34,8 +41,19 @@ export function formatAdminOrder(o) {
     id: o.id,
     createdAt: o.createdAt,
     customerName: o.deliveryFullName,
-    customerContact: o.deliveryPhone,
+    customerEmail: o.customerEmail ?? null,
+    // Legacy orders (older app versions) only have a phone number.
+    customerContact: o.customerEmail ?? o.deliveryPhone ?? null,
     deliveryCity: o.deliveryCity,
+    deliveryAddress: o.deliveryAddress,
+    note: o.customerNote ?? null,
+    email: {
+      admin: o.adminEmailStatus ?? null,
+      customer: o.customerEmailStatus ?? null,
+      attempts: o.emailAttempts ?? 0,
+      lastError: o.emailLastError ?? null,
+      lastAttemptAt: o.emailLastAttemptAt ?? null,
+    },
     totalRwf: o.totalRwf,
     currency: o.currency,
     status: o.status,
@@ -214,15 +232,19 @@ export const updateUser = asyncHandler(async (req, res) => {
 
 export const listOrders = asyncHandler(async (req, res) => {
   const { page, pageSize, skip, take } = pagination(req.query);
-  const { status, paymentStatus, q } = req.query;
+  const { status, paymentStatus, q, emailFailed } = req.query;
 
   const where = {
     ...(ORDER_STATUSES.includes(status) && { status }),
+    ...(emailFailed === 'true' && {
+      AND: [{ OR: [{ adminEmailStatus: 'failed' }, { customerEmailStatus: 'failed' }] }],
+    }),
     ...(PAYMENT_STATUSES.includes(paymentStatus) && { paymentStatus }),
     ...(q && {
       OR: [
         { id: { contains: q } },
         { deliveryFullName: { contains: q, mode: 'insensitive' } },
+        { customerEmail: { contains: q, mode: 'insensitive' } },
         { deliveryPhone: { contains: q } },
         { deliveryCity: { contains: q, mode: 'insensitive' } },
       ],
@@ -269,4 +291,21 @@ export const updateOrder = asyncHandler(async (req, res) => {
   });
 
   ok(res, formatAdminOrder(order), 'Order updated');
+});
+
+/** Sends any pre-order email that failed or was skipped, and reports the result. */
+export const resendOrderEmails = asyncHandler(async (req, res) => {
+  if (!isMailConfigured()) {
+    throw badRequest('Email is not configured on the server (SMTP_USER / SMTP_PASS)', 'MAIL_NOT_CONFIGURED');
+  }
+  const existing = await prisma.order.findUnique({ where: { id: req.params.id }, include: { lines: true } });
+  if (!existing) throw notFound('Order not found');
+
+  // Treat skipped as unsent so orders placed before SMTP was set up can be emailed.
+  const order = await deliverOrderEmails({
+    ...existing,
+    adminEmailStatus: existing.adminEmailStatus === 'sent' ? 'sent' : 'pending',
+    customerEmailStatus: existing.customerEmailStatus === 'sent' ? 'sent' : 'pending',
+  });
+  ok(res, formatAdminOrder(order), 'Email delivery attempted');
 });
