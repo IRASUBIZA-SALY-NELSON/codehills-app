@@ -5,16 +5,14 @@
  * to the server.  The backend is the price authority — it returns the final
  * totals, snapshotted order lines, and the reward story ID.
  *
- * Falls back to the local demo implementation when no API URL is configured.
+ * Orders must always reach the backend. A local success state would be
+ * misleading because the seller would never receive the request.
  */
 import { config } from './config';
 import { api } from './apiClient';
-import type { OrderService, CreateOrderInput } from './interfaces';
+import type { OrderService } from './interfaces';
 import type { Order } from '../types';
 import type { ImageKey } from '../data/images';
-import { makeId } from '../utils/format';
-import { paymentService } from './payments';
-import { pickRewardStory } from './rewards';
 
 // ─── Response shape from the backend ─────────────────────────────────────────
 
@@ -36,7 +34,7 @@ interface ApiOrder {
   shippingRwf: number;
   totalRwf: number;
   currency: string;
-  delivery: { fullName: string; phone: string; address: string; city: string };
+  delivery: { fullName: string; email: string; phone?: string | null; address: string; city: string; note?: string | null };
   status: string;
   paymentStatus: string;
   paymentMethod: string;
@@ -61,7 +59,7 @@ function mapOrder(o: ApiOrder): Order {
     shippingRwf: o.shippingRwf,
     totalRwf: o.totalRwf,
     currency: 'RWF',
-    delivery: o.delivery,
+    delivery: { ...o.delivery, note: o.delivery.note ?? undefined },
     status: (o.status ?? 'placed') as Order['status'],
     paymentStatus: (o.paymentStatus ?? 'unpaid') as Order['paymentStatus'],
     paymentMethod: (o.paymentMethod ?? 'cash_on_delivery') as Order['paymentMethod'],
@@ -73,56 +71,24 @@ function mapOrder(o: ApiOrder): Order {
 // ─── HTTP implementation ──────────────────────────────────────────────────────
 
 const httpOrderService: OrderService = {
-  async createOrder({ lines, delivery }) {
+  async createOrder({ lines, delivery, idempotencyKey }) {
     // Only send IDs + quantities — backend recalculates prices
     const payload = {
       lines: lines.map((l) => ({ productId: l.productId, quantity: l.quantity })),
       delivery,
       paymentMethod: 'cash_on_delivery',
+      // The server persists this key and returns the first order if a mobile
+      // retry reaches it after the response was lost.
+      idempotencyKey: idempotencyKey ?? `preorder-${Date.now()}-${Math.random().toString(36).slice(2, 12)}`,
     };
     const order = await api.post<ApiOrder>('/orders', payload);
     return mapOrder(order);
   },
 };
 
-// ─── Local demo implementation ────────────────────────────────────────────────
-
-const localOrderService: OrderService = {
-  async createOrder({ lines, delivery, shippingRwf, unlockedStoryIds }) {
-    const subtotalRwf = lines.reduce((sum, l) => sum + l.priceRwf * l.quantity, 0);
-    const id = makeId('ORD');
-    await paymentService.pay(subtotalRwf + shippingRwf, id);
-    const order: Order = {
-      id,
-      createdAt: new Date().toISOString(),
-      lines,
-      subtotalRwf,
-      shippingRwf,
-      totalRwf: subtotalRwf + shippingRwf,
-      currency: 'RWF',
-      delivery,
-      status: 'demo_placed',
-      paymentStatus: 'demo_no_payment',
-      paymentMethod: 'cash_on_delivery',
-      isDemo: true,
-      rewardStoryId: pickRewardStory(lines, unlockedStoryIds),
-    };
-    return order;
-  },
-};
-
 export const orderService: OrderService = {
   async createOrder(input) {
-    // Try the backend first; fall back to local demo creation so orders
-    // always save even when the server is unreachable.
-    if (!config.useMockData) {
-      try {
-        return await httpOrderService.createOrder(input);
-      } catch {
-        // Backend down — continue to local fallback below.
-      }
-    }
-    return localOrderService.createOrder(input);
+    return httpOrderService.createOrder(input);
   },
 };
 

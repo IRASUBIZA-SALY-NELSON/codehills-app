@@ -35,6 +35,7 @@ const CART_ITEM = {
 
 const DELIVERY = {
   fullName: 'Jean Baptiste',
+  email: 'jean@example.test',
   phone: '+250788000001',
   address: 'KG 7 Ave',
   city: 'Kigali',
@@ -60,10 +61,11 @@ const ORDER = {
   totalRwf: 32000,
   currency: 'RWF',
   deliveryFullName: DELIVERY.fullName,
+  deliveryEmail: DELIVERY.email,
   deliveryPhone: DELIVERY.phone,
   deliveryAddress: DELIVERY.address,
   deliveryCity: DELIVERY.city,
-  status: 'placed',
+  status: 'pending',
   paymentStatus: 'unpaid',
   paymentMethod: 'cash_on_delivery',
   rewardStoryId: null,
@@ -271,7 +273,7 @@ describe('POST /api/orders', () => {
 
     assert.equal(res.status, 201);
     assert.ok(res.body.data.id.startsWith('ORD-'));
-    assert.equal(res.body.data.status, 'placed');
+    assert.equal(res.body.data.status, 'pending');
   });
 
   it('201 — places order as authenticated user', async () => {
@@ -318,6 +320,16 @@ describe('POST /api/orders', () => {
       delivery: { fullName: 'Jean', phone: '+250788000001', address: 'KG 7' },
     });
     assert.equal(res.status, 422);
+  });
+
+  it('201 — accepts an old phone-only client payload', async () => {
+    mockPrisma.product.findMany.mock.mockImplementation(async () => [PRODUCT]);
+    mockPrisma.order.create.mock.mockImplementation(async () => ORDER);
+    const res = await request(app).post('/api/orders').send({
+      lines: [{ productId: 'prod-1', quantity: 2 }],
+      delivery: { fullName: 'Jean Baptiste', phone: '+250788000001', address: 'KG 7 Ave', city: 'Kigali' },
+    });
+    assert.equal(res.status, 201);
   });
 
   it('422 — invalid paymentMethod value', async () => {

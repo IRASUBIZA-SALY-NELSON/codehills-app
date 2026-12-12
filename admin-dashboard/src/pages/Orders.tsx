@@ -154,6 +154,9 @@ export default function Orders() {
         <span className="cell-sub">
           {row.currency} &middot; {formatRwf(row.totalRwf)}
         </span>
+        <span className="cell-sub">Admin email: {titleCase(row.adminEmailStatus)}</span>
+        <span className="cell-sub">Customer email: {titleCase(row.customerEmailStatus)}</span>
+        {row.emailLastError ? <span className="alert alert--error">Email: {row.emailLastError}</span> : null}
       </div>
     </div>
   );

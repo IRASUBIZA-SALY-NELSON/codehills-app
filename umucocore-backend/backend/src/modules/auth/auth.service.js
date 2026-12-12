@@ -82,10 +82,10 @@ export async function login({ contact: rawContact, password, rememberMe, deviceI
   if (!normalized) throw badRequest('Invalid email or phone number', 'INVALID_CONTACT');
 
   const user = await prisma.user.findUnique({ where: { contact: normalized.contact } });
-  if (!user || !user.passwordHash) throw unauthorized('No account found for that email or phone');
+  if (!user || !user.passwordHash) throw unauthorized('Invalid email, phone number, or password');
 
   const valid = await bcrypt.compare(password, user.passwordHash);
-  if (!valid) throw unauthorized('Incorrect password');
+  if (!valid) throw unauthorized('Invalid email, phone number, or password');
 
   // Update rememberMe preference
   if (user.rememberMe !== Boolean(rememberMe)) {

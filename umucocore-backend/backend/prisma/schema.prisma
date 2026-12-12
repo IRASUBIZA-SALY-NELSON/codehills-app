@@ -58,6 +58,9 @@ enum EventCategory {
 }
 
 enum OrderStatus {
+  pending
+  confirmed
+  fulfilled
   placed
   preparing
   shipped
@@ -289,10 +292,18 @@ model Order {
   totalRwf           Int
   currency           String        @default("RWF")
   deliveryFullName   String
-  deliveryPhone      String
+  deliveryEmail      String?
+  deliveryPhone      String?
   deliveryAddress    String
   deliveryCity       String
-  status             OrderStatus   @default(placed)
+  deliveryNote       String?
+  idempotencyKey     String?       @unique
+  adminEmailStatus   String        @default("pending")
+  customerEmailStatus String       @default("pending")
+  emailSendAttempts  Int           @default(0)
+  emailLastError     String?
+  emailNextRetryAt   DateTime?
+  status             OrderStatus   @default(pending)
   paymentStatus      PaymentStatus @default(unpaid)
   paymentMethod      PaymentMethod @default(cash_on_delivery)
   rewardStoryId      String?

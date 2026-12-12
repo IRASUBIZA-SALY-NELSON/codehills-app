@@ -9,6 +9,7 @@ export const placeOrder = asyncHandler(async (req, res) => {
     lines: req.body.lines,
     delivery: req.body.delivery,
     paymentMethod: req.body.paymentMethod,
+    idempotencyKey: req.body.idempotencyKey,
   });
   created(res, order, 'Order placed successfully');
 });

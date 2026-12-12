@@ -2,7 +2,7 @@ import { prisma } from '../../config/database.js';
 import { asyncHandler, ok } from '../../utils/http.js';
 import { badRequest, notFound } from '../../utils/errors.js';
 
-export const ORDER_STATUSES = ['placed', 'preparing', 'shipped', 'delivered', 'cancelled'];
+export const ORDER_STATUSES = ['pending', 'confirmed', 'fulfilled', 'cancelled', 'placed', 'preparing', 'shipped', 'delivered'];
 export const PAYMENT_STATUSES = ['unpaid', 'pending', 'paid', 'failed'];
 export const USER_ROLES = ['user', 'admin'];
 
@@ -34,13 +34,16 @@ export function formatAdminOrder(o) {
     id: o.id,
     createdAt: o.createdAt,
     customerName: o.deliveryFullName,
-    customerContact: o.deliveryPhone,
+    customerContact: o.deliveryEmail ?? o.deliveryPhone ?? '',
     deliveryCity: o.deliveryCity,
     totalRwf: o.totalRwf,
     currency: o.currency,
     status: o.status,
     paymentStatus: o.paymentStatus,
     paymentMethod: o.paymentMethod,
+    adminEmailStatus: o.adminEmailStatus ?? 'unknown',
+    customerEmailStatus: o.customerEmailStatus ?? 'unknown',
+    emailLastError: o.emailLastError ?? null,
     itemCount: lines.reduce((n, l) => n + l.quantity, 0),
     lines: lines.map((l) => ({
       productName: l.productName,
@@ -224,6 +227,7 @@ export const listOrders = asyncHandler(async (req, res) => {
         { id: { contains: q } },
         { deliveryFullName: { contains: q, mode: 'insensitive' } },
         { deliveryPhone: { contains: q } },
+        { deliveryEmail: { contains: q, mode: 'insensitive' } },
         { deliveryCity: { contains: q, mode: 'insensitive' } },
       ],
     }),

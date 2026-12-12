@@ -21,14 +21,13 @@ import { Screen } from '../components/Screen';
 import { SmartImage } from '../components/SmartImage';
 import { AppText } from '../components/AppText';
 import { Button } from '../components/Button';
-import { DemoNotice } from '../components/DemoBadge';
 import { EmptyState } from '../components/StateViews';
 import { colors, radius } from '../theme';
 import { useRootNav } from '../hooks/useRootNav';
 import { useApp } from '../hooks/AppContext';
 import { config } from '../services/config';
 import { formatRwf } from '../utils/format';
-import { hasErrors, validateRequired, isPhone } from '../utils/validation';
+import { hasErrors, validateRequired, isEmail } from '../utils/validation';
 
 function ImigongoPattern({
   id,
@@ -123,10 +122,10 @@ const fieldStyles = StyleSheet.create({
 /** Cart screen, matching the "Cart / Checkout Screen" design. */
 export default function CartScreen() {
   const navigation = useRootNav();
-  const { data, cartSubtotal, setCartQuantity, removeFromCart, placeDemoOrder } = useApp();
+  const { data, cartSubtotal, setCartQuantity, removeFromCart, placeOrder } = useApp();
   const [step, setStep] = useState<'cart' | 'checkout'>('cart');
   const [fullName, setFullName] = useState(data.user?.fullName ?? '');
-  const [phone, setPhone] = useState('');
+  const [email, setEmail] = useState('');
   const [address, setAddress] = useState('');
   const [city, setCity] = useState('');
   const [errors, setErrors] = useState<Record<string, string | undefined>>({});
@@ -155,10 +154,10 @@ export default function CartScreen() {
 
   const goBack = () => (step === 'checkout' ? setStep('cart') : navigation.goBack());
 
-  const placeOrder = async () => {
+  const submitPreOrder = async () => {
     const next = {
       fullName: validateRequired(fullName, 'your full name', 2),
-      phone: !phone.trim() ? 'Enter your phone number' : !isPhone(phone) ? 'Enter a valid phone number' : undefined,
+      email: !email.trim() ? 'Enter your email address' : !isEmail(email) ? 'Enter a valid email address' : undefined,
       address: validateRequired(address, 'a delivery address', 4),
       city: validateRequired(city, 'your town or city', 2),
     };
@@ -166,15 +165,15 @@ export default function CartScreen() {
     if (hasErrors(next)) return;
     setBusy(true);
     try {
-      const order = await placeDemoOrder({
+      const order = await placeOrder({
         fullName: fullName.trim(),
-        phone: phone.trim(),
+        email: email.trim().toLowerCase(),
         address: address.trim(),
         city: city.trim(),
       });
       navigation.replace('Reward', { orderId: order.id });
     } catch (e) {
-      Alert.alert('Could not place the demo order', e instanceof Error ? e.message : 'Please try again.');
+      Alert.alert('Could not send pre-order request', e instanceof Error ? e.message : 'Please try again.');
     } finally {
       setBusy(false);
     }
@@ -334,7 +333,7 @@ export default function CartScreen() {
               Delivery details
             </AppText>
             <TextField label="Full name" value={fullName} onChangeText={setFullName} placeholder="Full name" error={errors.fullName} autoComplete="name" />
-            <TextField label="Phone number" value={phone} onChangeText={setPhone} placeholder="+250 …" keyboardType="phone-pad" error={errors.phone} />
+            <TextField label="Email address" value={email} onChangeText={setEmail} placeholder="you@example.com" keyboardType="email-address" autoCapitalize="none" autoComplete="email" error={errors.email} />
             <TextField label="Address" value={address} onChangeText={setAddress} placeholder="Street, sector or landmark" error={errors.address} />
             <TextField label="Town or city" value={city} onChangeText={setCity} placeholder="Town or city" error={errors.city} />
 
@@ -344,20 +343,15 @@ export default function CartScreen() {
             <View style={styles.payBox}>
               <Ionicons name="shield-checkmark-outline" size={22} color={colors.caramel} />
               <View style={{ flex: 1, marginLeft: 12 }}>
-                <AppText variant="subheading">Demo checkout</AppText>
+                <AppText variant="subheading">Pre-order request</AppText>
                 <AppText variant="small" color={colors.muted}>
-                  No payment is taken and no real order is created. Real payment (for example mobile money) is not integrated yet.
+                  Your request is sent to CodeHills. We will confirm availability and payment options by email.
                 </AppText>
               </View>
             </View>
 
             {Summary}
-            <View style={{ marginTop: 14 }}>
-              <DemoNotice>
-                Placing this demo order unlocks a sample story reward. It is not a verified transaction.
-              </DemoNotice>
-            </View>
-            <Button title="Place Demo Order" icon="checkmark-circle-outline" onPress={placeOrder} loading={busy} style={{ marginTop: 18 }} />
+            <Button title="Request pre-order" icon="checkmark-circle-outline" onPress={submitPreOrder} loading={busy} style={{ marginTop: 18 }} />
             <Button title="Back to cart" variant="ghost" onPress={() => setStep('cart')} />
           </ScrollView>
         )}

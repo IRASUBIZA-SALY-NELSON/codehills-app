@@ -57,7 +57,7 @@ interface AppContextValue {
   addToCart: (product: Product, quantity?: number) => void;
   setCartQuantity: (productId: string, quantity: number) => void;
   removeFromCart: (productId: string) => void;
-  placeDemoOrder: (delivery: DeliveryDetails) => Promise<Order>;
+  placeOrder: (delivery: DeliveryDetails) => Promise<Order>;
   setLanguage: (code: LanguageCode) => void;
   saveBusiness: (input: Pick<BusinessProfile, 'name' | 'category' | 'description' | 'imageUri'>) => Promise<void>;
   addBusinessProduct: (name: string, priceRwf: number) => Promise<void>;
@@ -321,17 +321,20 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   // Latest data for async actions without re-creating callbacks on each change.
   const dataRef = useRef(data);
+  const preOrderKeyRef = useRef<string | null>(null);
   useEffect(() => { dataRef.current = data; });
 
-  const placeDemoOrder = useCallback(
+  const placeOrder = useCallback(
     async (delivery: DeliveryDetails) => {
       const current = dataRef.current;
       if (current.cart.length === 0) throw new Error('Your cart is empty');
+      preOrderKeyRef.current ??= `preorder-${Date.now()}-${Math.random().toString(36).slice(2, 12)}`;
       const order = await orderService.createOrder({
         lines: current.cart,
         delivery,
         shippingRwf: config.demoShippingRwf,
         unlockedStoryIds: current.unlockedStories,
+        idempotencyKey: preOrderKeyRef.current,
       });
       update((p) => ({
         ...p,
@@ -342,6 +345,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
             ? [...p.unlockedStories, order.rewardStoryId]
             : p.unlockedStories,
       }));
+      preOrderKeyRef.current = null;
       return order;
     },
     [update],
@@ -422,7 +426,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       signIn, signUp, signInWithGoogle, signOut, deleteAccount,
       toggleFavorite, toggleBookmark, toggleSavedPlace,
       addToCart, setCartQuantity, removeFromCart,
-      placeDemoOrder, setLanguage,
+      placeOrder, setLanguage,
       saveBusiness, addBusinessProduct, removeBusinessProduct,
       resetDemoData,
     }),
@@ -431,7 +435,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       signIn, signUp, signInWithGoogle, signOut, deleteAccount,
       toggleFavorite, toggleBookmark, toggleSavedPlace,
       addToCart, setCartQuantity, removeFromCart,
-      placeDemoOrder, setLanguage,
+      placeOrder, setLanguage,
       saveBusiness, addBusinessProduct, removeBusinessProduct,
       resetDemoData,
     ],

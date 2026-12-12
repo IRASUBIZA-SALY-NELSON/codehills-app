@@ -13,7 +13,7 @@ const { default: app } = await import('./helpers/app.js');
 
 // ─── Fixtures ────────────────────────────────────────────────────────────────
 
-const PASSWORD = 'password123';
+const PASSWORD = 'password12345';
 const HASH = await bcrypt.hash(PASSWORD, 1); // low rounds for test speed
 
 const BASE_USER = {
