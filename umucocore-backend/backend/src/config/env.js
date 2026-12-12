@@ -18,7 +18,11 @@ const schema = z.object({
   GEMINI_API_KEY: z.string().optional(),
   GEMINI_MODEL: z.string().default('gemini-1.5-flash'),
   PAYMENT_WEBHOOK_SECRET: z.string().optional(),
+  CORS_ORIGINS: z.string().optional(),
   SUPPORT_EMAIL: z.string().email().optional(),
+  ORDER_ADMIN_EMAIL: z.string().email().optional(),
+  RESEND_API_KEY: z.string().min(1).optional(),
+  ORDER_EMAIL_FROM: z.string().email().optional(),
 });
 
 const parsed = schema.safeParse(process.env);
@@ -31,4 +35,13 @@ if (!parsed.success) {
 export const env = {
   ...parsed.data,
   isProd: parsed.data.NODE_ENV === 'production',
+  corsOrigins: (parsed.data.CORS_ORIGINS ?? 'http://localhost:5173,http://localhost:8081')
+    .split(',')
+    .map((origin) => origin.trim())
+    .filter(Boolean),
 };
+
+if (env.isProd && env.corsOrigins.length === 0) {
+  console.error('Invalid environment configuration:\n  - CORS_ORIGINS: required in production');
+  process.exit(1);
+}

@@ -94,9 +94,10 @@ export interface CartItem {
 
 export interface DeliveryDetails {
   fullName: string;
-  phone: string;
+  email: string;
   address: string;
   city: string;
+  note?: string;
 }
 
 export type PaymentMethod = 'cash_on_delivery' | 'mtn_momo' | 'airtel_money' | 'card';

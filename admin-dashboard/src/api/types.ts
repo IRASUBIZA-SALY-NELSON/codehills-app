@@ -10,10 +10,14 @@ export interface ApiEnvelope<T> {
 
 export type Role = 'user' | 'admin';
 
-export type OrderStatus = 'placed' | 'preparing' | 'shipped' | 'delivered' | 'cancelled';
+export type OrderStatus = 'pending' | 'confirmed' | 'fulfilled' | 'cancelled' | 'placed' | 'preparing' | 'shipped' | 'delivered';
 export type PaymentStatus = 'unpaid' | 'pending' | 'paid' | 'failed';
 
 export const ORDER_STATUSES: OrderStatus[] = [
+  'pending',
+  'confirmed',
+  'fulfilled',
+  'cancelled',
   'placed',
   'preparing',
   'shipped',
@@ -121,6 +125,9 @@ export interface OrderRow {
   status: OrderStatus;
   paymentStatus: PaymentStatus;
   paymentMethod: string;
+  adminEmailStatus: string;
+  customerEmailStatus: string;
+  emailLastError: string | null;
   itemCount: number;
   lines: OrderLine[];
 }

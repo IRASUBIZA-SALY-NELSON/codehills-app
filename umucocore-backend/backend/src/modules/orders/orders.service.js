@@ -1,6 +1,7 @@
 import { prisma } from '../../config/database.js';
 import { badRequest } from '../../utils/errors.js';
 import { generateOpaqueToken } from '../../utils/crypto.js';
+import { deliverOrderEmails } from './order-email.service.js';
 
 const SHIPPING_RWF = 2000;
 
@@ -30,7 +31,11 @@ async function pickRewardStory(lines, userId) {
   return next?.id ?? null;
 }
 
-export async function createOrder({ userId, lines: inputLines, delivery, paymentMethod }) {
+export async function createOrder({ userId, lines: inputLines, delivery, paymentMethod, idempotencyKey }) {
+  if (idempotencyKey) {
+    const existing = await prisma.order.findUnique({ where: { idempotencyKey }, include: { lines: true } });
+    if (existing) return formatOrder(existing);
+  }
   // 1. Resolve and validate every product from the DB (backend is price authority)
   const productIds = inputLines.map((l) => l.productId);
   const products = await prisma.product.findMany({
@@ -77,10 +82,13 @@ export async function createOrder({ userId, lines: inputLines, delivery, payment
         shippingRwf,
         totalRwf,
         deliveryFullName: delivery.fullName.trim(),
-        deliveryPhone: delivery.phone.trim(),
+        deliveryEmail: delivery.email?.trim().toLowerCase() ?? null,
+        deliveryPhone: delivery.phone?.trim() ?? null,
         deliveryAddress: delivery.address.trim(),
         deliveryCity: delivery.city.trim(),
-        status: 'placed',
+        deliveryNote: delivery.note?.trim() ?? null,
+        idempotencyKey: idempotencyKey ?? null,
+        status: 'pending',
         paymentStatus: 'unpaid',
         paymentMethod: paymentMethod ?? 'cash_on_delivery',
         rewardStoryId,
@@ -109,6 +117,7 @@ export async function createOrder({ userId, lines: inputLines, delivery, payment
     return created;
   });
 
+  await deliverOrderEmails(order);
   return formatOrder(order);
 }
 
@@ -116,7 +125,7 @@ export function formatOrder(o) {
   return {
     id: o.id,
     createdAt: o.createdAt,
-    lines: (o.lines ?? []).map((l) => ({
+    lines: (Array.isArray(o.lines) ? o.lines : []).map((l) => ({
       productId: l.productId,
       name: l.productName,
       priceRwf: l.priceRwf,
@@ -131,9 +140,11 @@ export function formatOrder(o) {
     currency: o.currency,
     delivery: {
       fullName: o.deliveryFullName,
-      phone: o.deliveryPhone,
+      email: o.deliveryEmail ?? '',
+      phone: o.deliveryPhone ?? null,
       address: o.deliveryAddress,
       city: o.deliveryCity,
+      note: o.deliveryNote ?? null,
     },
     status: o.status,
     paymentStatus: o.paymentStatus,

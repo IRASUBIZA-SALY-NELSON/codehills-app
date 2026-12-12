@@ -220,11 +220,17 @@ const learningResources = [
 ];
 
 // ─── Admin dashboard account ───────────────────────────────────
-// Override with ADMIN_EMAIL / ADMIN_PASSWORD before running the seed.
-const ADMIN_EMAIL = process.env.ADMIN_EMAIL || 'oop@gmail.co';
-const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || 'oop';
+const ADMIN_EMAIL = process.env.ADMIN_EMAIL;
+const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD;
 
 async function seedAdmin() {
+  if (!ADMIN_EMAIL && !ADMIN_PASSWORD) {
+    console.log('  ! Admin account skipped: set ADMIN_EMAIL and ADMIN_PASSWORD explicitly to seed one.');
+    return;
+  }
+  if (!ADMIN_EMAIL || !ADMIN_PASSWORD || ADMIN_PASSWORD.length < 12) {
+    throw new Error('ADMIN_EMAIL and an ADMIN_PASSWORD of at least 12 characters are required together.');
+  }
   const passwordHash = await bcrypt.hash(ADMIN_PASSWORD, 12);
   await prisma.user.upsert({
     where: { contact: ADMIN_EMAIL },
@@ -284,7 +290,7 @@ async function main() {
 
   // Admin account for the web dashboard
   await seedAdmin();
-  console.log(`  ✓ admin account (${ADMIN_EMAIL})`);
+  if (ADMIN_EMAIL) console.log(`  ✓ admin account (${ADMIN_EMAIL})`);
 
   console.log('Seed complete.');
 }

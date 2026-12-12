@@ -488,7 +488,7 @@ function PlanView({
       <AppText variant="caption" color={colors.muted} style={{ marginTop: 6, marginBottom: 12 }}>
         {isGeminiConfigured()
           ? 'Created by Gemini. Amounts are rough estimates — check prices in your local market before spending.'
-          : 'Demo plan — add EXPO_PUBLIC_GEMINI_API_KEY to .env for a personalised AI-generated plan.'}
+          : 'Starter plan — personalised AI generation is available only through the secured server.'}
       </AppText>
       <Button title="Regenerate plan" icon="refresh" variant="secondary" onPress={onRegenerate} />
     </View>
@@ -542,7 +542,7 @@ function ModelView({ model, onRegenerate }: { model: BusinessModelCanvas; onRege
       <AppText variant="caption" color={colors.muted} style={{ marginTop: 6, marginBottom: 12 }}>
         {isGeminiConfigured()
           ? `Created by Gemini across ${total} points — use it as a starting point and adapt it to your market.`
-          : 'Demo model — add EXPO_PUBLIC_GEMINI_API_KEY to .env for a personalised AI-generated model.'}
+          : 'Starter model — personalised AI generation is available only through the secured server.'}
       </AppText>
       <Button title="Regenerate model" icon="refresh" variant="secondary" onPress={onRegenerate} />
     </View>

@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { validate } from '../../middleware/validate.js';
+import rateLimit from 'express-rate-limit';
 import { authenticate } from '../../middleware/authenticate.js';
 import {
   registerSchema,
@@ -12,11 +13,27 @@ import * as ctrl from './auth.controller.js';
 
 const router = Router();
 
+const authRateLimit = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 10,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { success: false, message: 'Too many authentication attempts. Try again later.', error: 'AUTH_RATE_LIMITED' },
+});
+
+const refreshRateLimit = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 30,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { success: false, message: 'Too many token refresh attempts. Try again later.', error: 'REFRESH_RATE_LIMITED' },
+});
+
 // Public
-router.post('/register', validate(registerSchema), ctrl.register);
-router.post('/login',    validate(loginSchema),    ctrl.login);
-router.post('/google',   validate(googleSchema),   ctrl.googleSignIn);
-router.post('/refresh',  validate(refreshSchema),  ctrl.refresh);
+router.post('/register', authRateLimit, validate(registerSchema), ctrl.register);
+router.post('/login',    authRateLimit, validate(loginSchema),    ctrl.login);
+router.post('/google',   authRateLimit, validate(googleSchema),   ctrl.googleSignIn);
+router.post('/refresh',  refreshRateLimit, validate(refreshSchema), ctrl.refresh);
 router.post('/logout',   ctrl.logout);
 
 // Protected

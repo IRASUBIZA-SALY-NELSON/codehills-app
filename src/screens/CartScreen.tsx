@@ -26,7 +26,7 @@ import { useRootNav } from '../hooks/useRootNav';
 import { useApp } from '../hooks/AppContext';
 import { config } from '../services/config';
 import { formatRwf } from '../utils/format';
-import { hasErrors, validateRequired, isPhone } from '../utils/validation';
+import { hasErrors, validateRequired, isEmail } from '../utils/validation';
 
 function ImigongoPattern({
   id,
@@ -68,10 +68,10 @@ const VISIBLE_CARDS = 2;
 /** Cart screen, matching the "Cart / Checkout Screen" design. */
 export default function CartScreen() {
   const navigation = useRootNav();
-  const { data, cartSubtotal, setCartQuantity, removeFromCart, placeDemoOrder } = useApp();
+  const { data, cartSubtotal, setCartQuantity, removeFromCart, placeOrder } = useApp();
   const [step, setStep] = useState<'cart' | 'checkout'>('cart');
   const [fullName, setFullName] = useState(data.user?.fullName ?? '');
-  const [phone, setPhone] = useState('');
+  const [email, setEmail] = useState('');
   const [address, setAddress] = useState('');
   const [city, setCity] = useState('');
   const [errors, setErrors] = useState<Record<string, string | undefined>>({});
@@ -79,8 +79,6 @@ export default function CartScreen() {
   const [listHeight, setListHeight] = useState(0);
 
   const items = data.cart;
-  const shipping = items.length > 0 ? config.demoShippingRwf : 0;
-  const total = cartSubtotal + shipping;
 
   // Snapshot totals at the moment the user reaches checkout so they stay
   // visible even after placeDemoOrder clears the cart.
@@ -107,10 +105,10 @@ export default function CartScreen() {
 
   const goBack = () => (step === 'checkout' ? setStep('cart') : navigation.goBack());
 
-  const placeOrder = async () => {
+  const submitPreOrder = async () => {
     const next = {
       fullName: validateRequired(fullName, 'your full name', 2),
-      phone: !phone.trim() ? 'Enter your phone number' : !isPhone(phone) ? 'Enter a valid phone number' : undefined,
+      email: !email.trim() ? 'Enter your email address' : !isEmail(email) ? 'Enter a valid email address' : undefined,
       address: validateRequired(address, 'a delivery address', 4),
       city: validateRequired(city, 'your town or city', 2),
     };
@@ -118,15 +116,15 @@ export default function CartScreen() {
     if (hasErrors(next)) return;
     setBusy(true);
     try {
-      const order = await placeDemoOrder({
+      const order = await placeOrder({
         fullName: fullName.trim(),
-        phone: phone.trim(),
+        email: email.trim().toLowerCase(),
         address: address.trim(),
         city: city.trim(),
       });
       navigation.replace('Reward', { orderId: order.id });
     } catch (e) {
-      Alert.alert('Could not place the  order', e instanceof Error ? e.message : 'Please try again.');
+      Alert.alert('Could not send pre-order request', e instanceof Error ? e.message : 'Please try again.');
     } finally {
       setBusy(false);
     }
@@ -289,7 +287,7 @@ export default function CartScreen() {
               Delivery details
             </AppText>
             <TextField label="Full name" value={fullName} onChangeText={setFullName} placeholder="Full name" error={errors.fullName} autoComplete="name" />
-            <TextField label="Phone number" value={phone} onChangeText={setPhone} placeholder="+250 …" keyboardType="phone-pad" error={errors.phone} />
+            <TextField label="Email address" value={email} onChangeText={setEmail} placeholder="you@example.com" keyboardType="email-address" autoCapitalize="none" autoComplete="email" error={errors.email} />
             <TextField label="Address" value={address} onChangeText={setAddress} placeholder="Street, sector or landmark" error={errors.address} />
             <TextField label="Town or city" value={city} onChangeText={setCity} placeholder="Town or city" error={errors.city} />
 
@@ -307,7 +305,7 @@ export default function CartScreen() {
             </View>
 
             {Summary}
-            <Button title="Place Order" icon="checkmark-circle-outline" onPress={placeOrder} loading={busy} style={{ marginTop: 18 }} />
+            <Button title="Request pre-order" icon="checkmark-circle-outline" onPress={submitPreOrder} loading={busy} style={{ marginTop: 18 }} />
             <Button title="Back to cart" variant="ghost" onPress={() => setStep('cart')} />
           </ScrollView>
         )}

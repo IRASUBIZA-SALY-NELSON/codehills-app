@@ -1,22 +1,14 @@
 /**
  * Gemini AI service — the single entry point for every AI feature in the app.
  *
- * Talks to the Gemini REST API directly (no SDK dependency) and reads the key
- * from EXPO_PUBLIC_GEMINI_API_KEY in .env.
- * Get a key at: https://aistudio.google.com/app/apikey
- *
- * Each generator falls back to a realistic, personalised demo result when no
- * API key is configured, so the UI keeps working end-to-end during development.
+ * This module must never call a generative-AI provider directly: any key in a
+ * React Native bundle is extractable. AI generation belongs behind an
+ * authenticated backend endpoint with server-only credentials.
  */
 
-const API_KEY = process.env.EXPO_PUBLIC_GEMINI_API_KEY ?? '';
-const MODEL = process.env.EXPO_PUBLIC_GEMINI_MODEL || 'gemini-2.5-flash';
-const API_URL = `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`;
-const TIMEOUT_MS = 45_000;
-
-/** True when a key is configured — results are AI-generated rather than demo data. */
+/** Direct client-side AI is intentionally disabled to protect provider keys. */
 export function isGeminiConfigured(): boolean {
-  return API_KEY.length > 0;
+  return false;
 }
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -62,168 +54,6 @@ export interface BusinessModelCanvas {
 
 // ─── Transport ────────────────────────────────────────────────────────────────
 
-interface GeminiResponse {
-  candidates?: { content?: { parts?: { text?: string }[] } }[];
-  error?: { message?: string };
-}
-
-/**
- * Sends a prompt to Gemini and returns the raw text answer.
- * Applies a timeout, honours an incoming abort signal, and throws
- * user-friendly errors for the common failure modes.
- */
-async function callGemini(
-  prompt: string,
-  { signal, timeoutMs = TIMEOUT_MS, json = false }: GeminiCallOptions & { json?: boolean } = {},
-): Promise<string> {
-  const ctl = new AbortController();
-  let timedOut = false;
-  const timer = setTimeout(() => {
-    timedOut = true;
-    ctl.abort();
-  }, timeoutMs);
-
-  const onAbort = () => ctl.abort();
-  signal?.addEventListener('abort', onAbort);
-
-  try {
-    const res = await fetch(API_URL, {
-      method: 'POST',
-      signal: ctl.signal,
-      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': API_KEY },
-      body: JSON.stringify({
-        contents: [{ role: 'user', parts: [{ text: prompt }] }],
-        generationConfig: json
-          ? { temperature: 0.7, responseMimeType: 'application/json' }
-          : { temperature: 0.7, maxOutputTokens: 200 },
-      }),
-    });
-
-    const body = (await res.json()) as GeminiResponse;
-    if (!res.ok || body.error) {
-      throw new Error(body.error?.message ?? `Gemini request failed (${res.status}).`);
-    }
-
-    const text = body.candidates?.[0]?.content?.parts?.map((p) => p.text ?? '').join('').trim();
-    if (!text) throw new Error('Gemini returned an empty answer. Please try again.');
-    return text;
-  } catch (e: unknown) {
-    if (timedOut) throw new Error('Gemini took too long to respond. Check your connection and try again.');
-    throw e;
-  } finally {
-    clearTimeout(timer);
-    signal?.removeEventListener('abort', onAbort);
-  }
-}
-
-// ─── Parsing helpers ──────────────────────────────────────────────────────────
-
-const stripFence = (raw: string) =>
-  raw.replace(/^```(?:json)?/i, '').replace(/```$/, '').trim();
-
-const asList = (v: unknown): unknown[] => (Array.isArray(v) ? v : []);
-const asStrings = (v: unknown): string[] =>
-  Array.isArray(v) ? v.map((x) => String(x)).filter(Boolean) : [];
-const asText = (v: unknown): string => (v == null ? '' : String(v));
-const asInt = (v: unknown): number => Math.round(Number(v) || 0);
-
-function parsePlan(raw: string): BusinessPlan {
-  const j = JSON.parse(stripFence(raw)) as Record<string, unknown>;
-  return {
-    summary: asText(j.summary),
-    targetCustomers: asStrings(j.targetCustomers),
-    valueProposition: asText(j.valueProposition),
-    rawMaterials: asList(j.rawMaterials).map((m) => ({
-      name: asText((m as { name?: unknown })?.name),
-      sourcing: asText((m as { sourcing?: unknown })?.sourcing),
-    })),
-    productIdeas: asList(j.productIdeas).map((p) => ({
-      name: asText((p as { name?: unknown })?.name),
-      description: asText((p as { description?: unknown })?.description),
-      priceRwf: asInt((p as { priceRwf?: unknown })?.priceRwf),
-    })),
-    startupCosts: asList(j.startupCosts).map((c) => ({
-      item: asText((c as { item?: unknown })?.item),
-      costRwf: asInt((c as { costRwf?: unknown })?.costRwf),
-    })),
-    marketing: asStrings(j.marketing),
-    operations: asStrings(j.operations),
-    risks: asStrings(j.risks),
-    nextSteps: asStrings(j.nextSteps),
-  };
-}
-
-function parseModel(raw: string): BusinessModelCanvas {
-  const j = JSON.parse(stripFence(raw)) as Record<string, unknown>;
-  return {
-    keyPartners: asStrings(j.keyPartners),
-    keyActivities: asStrings(j.keyActivities),
-    keyResources: asStrings(j.keyResources),
-    valuePropositions: asStrings(j.valuePropositions),
-    customerRelationships: asStrings(j.customerRelationships),
-    channels: asStrings(j.channels),
-    customerSegments: asStrings(j.customerSegments),
-    costStructure: asStrings(j.costStructure),
-    revenueStreams: asStrings(j.revenueStreams),
-  };
-}
-
-// ─── Prompts ──────────────────────────────────────────────────────────────────
-
-function contextBlock(input: BusinessPlanInput): string {
-  return `Business name: ${input.name}
-Category: ${input.category}
-Description: ${input.description}
-Raw materials the owner wants to use: ${input.materials.length ? input.materials.join(', ') : 'not specified'}`;
-}
-
-function buildPlanPrompt(input: BusinessPlanInput): string {
-  return `You are a business advisor for small entrepreneurs in Rwanda.
-
-Write a practical, realistic starter business plan for this business. Use Rwandan francs (RWF) for every amount, keep it simple and specific to Rwanda, and keep each text item to one or two short sentences.
-
-${contextBlock(input)}
-
-Reply with ONLY a JSON object in exactly this shape:
-{
-  "summary": string,
-  "targetCustomers": string[],
-  "valueProposition": string,
-  "rawMaterials": [{ "name": string, "sourcing": string }],
-  "productIdeas": [{ "name": string, "description": string, "priceRwf": number }],
-  "startupCosts": [{ "item": string, "costRwf": number }],
-  "marketing": string[],
-  "operations": string[],
-  "risks": string[],
-  "nextSteps": string[]
-}
-
-Give 3 to 5 items in each list.`;
-}
-
-function buildModelPrompt(input: BusinessPlanInput): string {
-  return `You are a business advisor for small entrepreneurs in Rwanda.
-
-Create a Business Model Canvas for this business. Cover the nine building blocks below, keep every item specific to Rwanda, mention Rwandan francs (RWF) where money is involved, and keep each item to one short sentence.
-
-${contextBlock(input)}
-
-Reply with ONLY a JSON object in exactly this shape:
-{
-  "keyPartners": string[],
-  "keyActivities": string[],
-  "keyResources": string[],
-  "valuePropositions": string[],
-  "customerRelationships": string[],
-  "channels": string[],
-  "customerSegments": string[],
-  "costStructure": string[],
-  "revenueStreams": string[]
-}
-
-Give 3 to 5 items in each list.`;
-}
-
 // ─── Generators ───────────────────────────────────────────────────────────────
 
 /** Generates a full starter business plan from the owner's details. */
@@ -231,13 +61,8 @@ export async function generateBusinessPlan(
   input: BusinessPlanInput,
   opts: GeminiCallOptions = {},
 ): Promise<BusinessPlan> {
-  if (!API_KEY) return demoPlan(input);
-  const text = await callGemini(buildPlanPrompt(input), { ...opts, json: true });
-  try {
-    return parsePlan(text);
-  } catch {
-    throw new Error('Could not read the business plan from Gemini. Please try again.');
-  }
+  void opts;
+  return demoPlan(input);
 }
 
 /** Generates a Business Model Canvas from the owner's details. */
@@ -245,13 +70,8 @@ export async function generateBusinessModel(
   input: BusinessPlanInput,
   opts: GeminiCallOptions = {},
 ): Promise<BusinessModelCanvas> {
-  if (!API_KEY) return demoModel(input);
-  const text = await callGemini(buildModelPrompt(input), { ...opts, json: true });
-  try {
-    return parseModel(text);
-  } catch {
-    throw new Error('Could not read the business model from Gemini. Please try again.');
-  }
+  void opts;
+  return demoModel(input);
 }
 
 /**
@@ -263,24 +83,7 @@ export async function generateBusinessDescription(
   category: string,
   businessName?: string,
 ): Promise<string> {
-  if (!API_KEY) return demoDescription(materials, category, businessName);
-
-  const materialsText = materials.join(', ');
-  const nameHint = businessName?.trim() ? ` called "${businessName.trim()}"` : '';
-
-  const prompt = `You are a helpful business advisor specialising in Rwandan small businesses.
-
-Write a short, compelling business description (2 to 3 sentences) for a ${category} business${nameHint} in Rwanda that uses the following raw materials: ${materialsText}.
-
-The description should:
-- Explain what the business does and what it produces or offers
-- Mention the specific raw materials it uses
-- Highlight its connection to Rwandan culture or heritage
-- Be written in a warm, professional tone suitable for a business profile
-
-Return only the description text, with no headings, bullet points or extra formatting.`;
-
-  return callGemini(prompt);
+  return demoDescription(materials, category, businessName);
 }
 
 // ─── Demo fallbacks (used when no API key is configured) ──────────────────────

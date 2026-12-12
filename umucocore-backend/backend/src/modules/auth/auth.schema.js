@@ -4,7 +4,7 @@ export const registerSchema = z.object({
   body: z.object({
     fullName: z.string().min(2, 'Full name must be at least 2 characters').max(120),
     contact: z.string().min(3, 'Email or phone is required'),
-    password: z.string().min(8, 'Password must be at least 8 characters').max(128),
+    password: z.string().min(12, 'Password must be at least 12 characters').max(128),
     rememberMe: z.boolean().optional().default(false),
   }),
 });
@@ -33,6 +33,6 @@ export const refreshSchema = z.object({
 export const changePasswordSchema = z.object({
   body: z.object({
     currentPassword: z.string().min(1, 'Current password is required'),
-    newPassword: z.string().min(8, 'New password must be at least 8 characters').max(128),
+    newPassword: z.string().min(12, 'New password must be at least 12 characters').max(128),
   }),
 });
