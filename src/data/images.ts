@@ -34,8 +34,8 @@ export const images = {
   storyNyirarucyaba: require('../../assets/images/nyira.png'),       // "Nyirarucyaba"
   storyRuganzu:      require('../../assets/images/Ru.png'),    // "King Ruganzu II Ndoli"
   storyKigeli:       require('../../assets/images/Ki.png'),   // "Kigeli IV Rwabugiri"
-  storyRyangombe:    require('../../assets/images/Rya.jpg'),   // "Ryangombe"
-  storyInanga:       require('../../assets/images/In.jpg'),    // "The Inanga and the Poet-King"
+  storyRyangombe:    require('../../assets/images/Rya.png'),   // "Ryangombe"
+  storyInanga:       require('../../assets/images/In.png'),    // "The Inanga and the Poet-King"
 
   // ─── Gallery — shared across story detail pages ────────────────────────────
   dance:     require('../../assets/images/dance.jpg'),
