@@ -1,52 +1,71 @@
 import { Badge } from '../components/Badge';
 import type { Destination } from '../api/types';
-import { formatDate } from '../utils/format';
 import { CollectionPage } from './collections/CollectionPage';
 import type { CollectionConfig } from './collections/CollectionPage';
+import { IMAGE_FIELDS } from './collections/imageFields';
 
 const config: CollectionConfig<Destination> = {
   collection: 'destinations',
-  itemLabel: 'Destination',
+  itemLabel: 'Place',
   publishKey: 'isPublished',
-  publishLabels: { on: 'Published', off: 'Draft' },
   columns: [
-    { key: 'name', header: 'Name' },
-    { key: 'category', header: 'Category' },
-    { key: 'summary', header: 'Summary' },
     {
-      key: 'latitude',
-      header: 'Latitude',
-      align: 'right',
-      render: (row) => String(row.latitude),
+      key: 'name',
+      header: 'Place',
+      render: (row) => (
+        <span className="cell-stack">
+          <span>{row.name}</span>
+          {row.nameRw ? <span className="cell-sub">{row.nameRw}</span> : null}
+        </span>
+      ),
     },
+    { key: 'category', header: 'Category', render: (row) => <Badge value={row.category} tone="neutral" /> },
     {
-      key: 'longitude',
-      header: 'Longitude',
-      align: 'right',
-      render: (row) => String(row.longitude),
+      key: 'district',
+      header: 'Area',
+      render: (row) =>
+        [row.district, row.province].filter(Boolean).join(', ') || <span className="cell-sub">Not set</span>,
     },
-    {
-      key: 'isPublished',
-      header: 'Status',
-      render: (row) => <Badge value={row.isPublished ? 'Published' : 'Draft'} />,
-    },
-    { key: 'createdAt', header: 'Created', render: (row) => formatDate(row.createdAt) },
   ],
   fields: [
-    { key: 'name', label: 'Name', type: 'text' },
+    { key: 'name', label: 'Name', type: 'text', half: true, section: 'About the place' },
+    { key: 'nameRw', label: 'Name in Kinyarwanda', type: 'text', nullable: true, half: true, section: 'About the place' },
     {
       key: 'category',
       label: 'Category',
       type: 'select',
+      half: true,
+      section: 'About the place',
       options: ['Nature', 'Lakes', 'Culture', 'City'],
     },
-    { key: 'summary', label: 'Summary', type: 'textarea' },
-    { key: 'description', label: 'Description', type: 'textarea' },
-    { key: 'latitude', label: 'Latitude', type: 'number' },
-    { key: 'longitude', label: 'Longitude', type: 'number' },
-    { key: 'imageKey', label: 'Image key', type: 'text' },
-    { key: 'imageUrl', label: 'Image URL', type: 'text' },
-    { key: 'isPublished', label: 'Published', type: 'boolean' },
+    {
+      key: 'summary',
+      label: 'Short summary',
+      type: 'textarea',
+      section: 'About the place',
+      hint: 'One or two sentences shown on the place card.',
+    },
+    { key: 'description', label: 'Full description', type: 'textarea', section: 'About the place' },
+
+    { key: 'district', label: 'District', type: 'text', nullable: true, half: true, section: 'Where' },
+    { key: 'province', label: 'Province', type: 'text', nullable: true, half: true, section: 'Where' },
+    { key: 'latitude', label: 'Latitude', type: 'number', half: true, section: 'Where' },
+    { key: 'longitude', label: 'Longitude', type: 'number', half: true, section: 'Where' },
+    { key: 'howToGetThere', label: 'How to get there', type: 'textarea', nullable: true, section: 'Where' },
+    { key: 'bestTime', label: 'Best time to visit', type: 'text', nullable: true, section: 'Where' },
+
+    { key: 'officialUrl', label: 'Official website', type: 'text', nullable: true, section: 'Links' },
+    {
+      key: 'sources',
+      label: 'Sources',
+      type: 'stringlist',
+      section: 'Links',
+      hint: 'Links used to check the details, one per line.',
+    },
+
+    ...IMAGE_FIELDS,
+
+    { key: 'isPublished', label: 'Show this place in the app', type: 'boolean', section: 'Visibility' },
   ],
 };
 

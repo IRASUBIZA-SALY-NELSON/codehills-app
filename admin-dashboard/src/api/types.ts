@@ -171,14 +171,34 @@ export interface Destination {
   description: string;
   latitude: number;
   longitude: number;
+  nameRw: string | null;
+  district: string | null;
+  province: string | null;
+  howToGetThere: string | null;
+  bestTime: string | null;
+  officialUrl: string | null;
+  sources: string[];
   imageKey: string;
   imageUrl: string;
+  imageAuthor: string | null;
+  imageLicense: string | null;
+  imageLicenseUrl: string | null;
+  imageSourceUrl: string | null;
   isPublished: boolean;
   isDemo: boolean;
   createdAt: string;
 }
 
-export type EventCategory = 'Festival' | 'Coffee' | 'Culture';
+export type EventCategory =
+  | 'Festival'
+  | 'Coffee'
+  | 'Culture'
+  | 'Holiday'
+  | 'Business'
+  | 'Sport'
+  | 'Commemoration';
+
+export type EventDateStatus = 'confirmed' | 'recurring' | 'tba';
 
 export interface CustEvent {
   id: string;
@@ -186,6 +206,25 @@ export interface CustEvent {
   category: EventCategory;
   location: string;
   dateLabel: string;
+  startsAt: string | null;
+  endsAt: string | null;
+  allDay: boolean;
+  dateStatus: EventDateStatus;
+  typicalMonth: string | null;
+  recurrence: string | null;
+  district: string | null;
+  latitude: number | null;
+  longitude: number | null;
+  organizer: string | null;
+  officialUrl: string | null;
+  ticketUrl: string | null;
+  isFree: boolean | null;
+  opportunities: string | null;
+  sources: string[];
+  imageAuthor: string | null;
+  imageLicense: string | null;
+  imageLicenseUrl: string | null;
+  imageSourceUrl: string | null;
   summary: string;
   description: string;
   imageKey: string;
