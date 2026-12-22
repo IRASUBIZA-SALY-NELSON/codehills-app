@@ -18,10 +18,15 @@
       "autoIncrement": true,
       "env": {
         "EXPO_PUBLIC_API_URL": "https://codehills-app.onrender.com/api"
-      }
+      },
+      "environment": "production"
     }
   },
   "submit": {
-    "production": {}
+    "production": {
+      "android": {
+        "track": "internal"
+      }
+    }
   }
 }
