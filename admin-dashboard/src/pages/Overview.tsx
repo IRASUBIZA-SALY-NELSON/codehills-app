@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { statsApi } from '../api/endpoints';
@@ -5,7 +6,7 @@ import type { OrderStatus, RecentOrder, RecentUser, Stats, TrendWeek } from '../
 import { Badge } from '../components/Badge';
 import { Button } from '../components/Button';
 import { Card } from '../components/Card';
-import { AreaChart, BarList, ColumnChart } from '../components/charts';
+import { ColumnChart } from '../components/charts';
 import type { ChartPoint } from '../components/charts';
 import { DataTable } from '../components/DataTable';
 import type { Column } from '../components/DataTable';
@@ -118,79 +119,94 @@ function TipLines({ title, lines }: { title: string; lines: string[] }) {
   );
 }
 
-function Delta({ now, before, noun }: { now: number; before: number; noun: string }) {
+type Measure = 'orders' | 'valueRwf' | 'newUsers';
+
+const MEASURES: { key: Measure; label: string; caption: string; unit: string }[] = [
+  { key: 'orders', label: 'Orders', caption: 'Orders per week, last 12 weeks', unit: 'Orders' },
+  { key: 'valueRwf', label: 'Sales (RWF)', caption: 'Value of orders per week in RWF, not counting cancelled, last 12 weeks', unit: 'RWF' },
+  { key: 'newUsers', label: 'New people', caption: 'People who joined per week, last 12 weeks', unit: 'People' },
+];
+
+function sumWeeks(weeks: TrendWeek[], key: Measure, from: number, to: number): number {
+  return weeks.slice(Math.max(0, weeks.length - to), weeks.length - from).reduce((n, w) => n + w[key], 0);
+}
+
+function formatMeasure(key: Measure, value: number): string {
+  return key === 'valueRwf' ? formatRwf(value) : formatNumber(value);
+}
+
+function Headline({ weeks, measure }: { weeks: TrendWeek[]; measure: Measure }) {
+  const now = sumWeeks(weeks, measure, 0, 4);
+  const before = sumWeeks(weeks, measure, 4, 8);
   const diff = now - before;
-  if (now === 0 && before === 0) return <span className="chart-note">None in the last four weeks</span>;
-  const word = diff > 0 ? 'more' : 'fewer';
+  const tone = diff > 0 ? 'up' : diff < 0 ? 'down' : 'flat';
+  const change =
+    now === 0 && before === 0
+      ? 'Nothing yet in the last eight weeks'
+      : diff === 0
+        ? 'Same as the four weeks before'
+        : `${diff > 0 ? '▲' : '▼'} ${formatMeasure(measure, Math.abs(diff))} ${diff > 0 ? 'more' : measure === 'valueRwf' ? 'less' : 'fewer'} than the four weeks before`;
   return (
-    <span className="chart-note">
-      {formatNumber(now)} {noun} in the last four weeks
-      {diff === 0 ? ', same as the four before' : `, ${formatNumber(Math.abs(diff))} ${word} than the four before`}
-    </span>
+    <div className="chart-headline">
+      <span className="chart-headline-label">Last four weeks</span>
+      <span className="chart-headline-value">{formatMeasure(measure, now)}</span>
+      <span className={`chart-headline-change chart-headline-change--${tone}`}>{change}</span>
+    </div>
   );
 }
 
-function sumLast(weeks: TrendWeek[], key: 'orders' | 'newUsers', from: number, to: number): number {
-  return weeks.slice(weeks.length - to, weeks.length - from).reduce((n, w) => n + w[key], 0);
-}
-
-function Charts({ trends }: { trends: NonNullable<Stats['trends']> }) {
-  const { weeks, topProducts } = trends;
+function TrendChart({ trends }: { trends: NonNullable<Stats['trends']> }) {
+  const [measure, setMeasure] = useState<Measure>('orders');
+  const { weeks } = trends;
   const thisWeek = weeks.length - 1;
+  const current = MEASURES.find((m) => m.key === measure) ?? MEASURES[0];
 
-  const orderPoints: ChartPoint[] = weeks.map((w, i) => ({
+  const points: ChartPoint[] = weeks.map((w, i) => ({
     label: `Week of ${weekLabel(w.week, true)}`,
-    tick: i === thisWeek ? 'This wk' : weekLabel(w.week),
-    value: w.orders,
+    tick: i === thisWeek ? 'This week' : weekLabel(w.week),
+    value: w[measure],
     tip: (
       <TipLines
         title={i === thisWeek ? 'This week so far' : `Week of ${weekLabel(w.week)}`}
-        lines={[
-          `${formatNumber(w.orders)} ${w.orders === 1 ? 'order' : 'orders'}`,
-          `Worth ${formatRwf(w.valueRwf)}, excluding cancelled`,
-        ]}
-      />
-    ),
-  }));
-
-  const peoplePoints: ChartPoint[] = weeks.map((w, i) => ({
-    label: `Week of ${weekLabel(w.week, true)}`,
-    tick: i === thisWeek ? 'This wk' : weekLabel(w.week),
-    value: w.totalUsers,
-    tip: (
-      <TipLines
-        title={i === thisWeek ? 'This week so far' : `Week of ${weekLabel(w.week)}`}
-        lines={[`${formatNumber(w.totalUsers)} people in total`, `${w.newUsers > 0 ? '+' : ''}${formatNumber(w.newUsers)} joined that week`]}
+        lines={
+          measure === 'newUsers'
+            ? [`${formatNumber(w.newUsers)} joined`, `${formatNumber(w.totalUsers)} people in total`]
+            : [
+                `${formatNumber(w.orders)} ${w.orders === 1 ? 'order' : 'orders'}`,
+                `Worth ${formatRwf(w.valueRwf)}`,
+              ]
+        }
       />
     ),
   }));
 
   return (
-    <div className="chart-grid">
-      <Card title="Orders per week">
-        <Delta now={sumLast(weeks, 'orders', 0, 4)} before={sumLast(weeks, 'orders', 4, 8)} noun="orders" />
-        <ColumnChart points={orderPoints} caption="Orders per week, last 12 weeks" unit="Orders" />
-      </Card>
-      <Card title="People using the app">
-        <Delta now={sumLast(weeks, 'newUsers', 0, 4)} before={sumLast(weeks, 'newUsers', 4, 8)} noun="joined" />
-        <AreaChart points={peoplePoints} caption="People with an account, by week, last 12 weeks" unit="People" />
-      </Card>
-      <Card title="Most ordered products">
-        <span className="chart-note">Items ordered, not counting cancelled orders</span>
-        {topProducts.length === 0 ? (
-          <p className="chart-empty">Once people order, the favourites show up here.</p>
-        ) : (
-          <BarList
-            caption="Most ordered products"
-            items={topProducts.map((p) => ({
-              label: p.name,
-              value: p.quantity,
-              tip: `${formatNumber(p.quantity)} ${p.quantity === 1 ? 'item' : 'items'} ordered`,
-            }))}
-          />
-        )}
-      </Card>
-    </div>
+    <Card
+      className="trend-card"
+      title="Activity, week by week"
+      actions={
+        <div className="segmented" role="group" aria-label="What to show">
+          {MEASURES.map((m) => (
+            <button
+              key={m.key}
+              type="button"
+              className={`segmented-item${measure === m.key ? ' segmented-item--active' : ''}`}
+              aria-pressed={measure === m.key}
+              onClick={() => setMeasure(m.key)}
+            >
+              {m.label}
+            </button>
+          ))}
+        </div>
+      }
+    >
+      <Headline weeks={weeks} measure={measure} />
+      <ColumnChart key={measure} points={points} caption={current.caption} unit={current.unit} height={360} />
+      <span className="chart-note">
+        Last 12 weeks, Monday to Sunday, Kigali time.
+        {measure === 'newUsers' ? '' : ' Cancelled orders are left out of sales.'}
+      </span>
+    </Card>
   );
 }
 
@@ -262,7 +278,7 @@ export default function Overview() {
         </Metric>
       </section>
 
-      {data.trends ? <Charts trends={data.trends} /> : null}
+      {data.trends ? <TrendChart trends={data.trends} /> : null}
 
       <Card title="Orders by stage">
         {stageTotal === 0 ? (
