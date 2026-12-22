@@ -285,6 +285,10 @@ export default function BusinessDashboardScreen() {
         {tab === 'products' && (
           <View>
             <SectionTitle>Products</SectionTitle>
+            <AppText variant="small" color={colors.muted} style={{ marginBottom: 10 }}>
+              Your own list of products and prices, to plan and price your business. It is private to you and
+              does not appear in the CodeHills Shop yet.
+            </AppText>
             {business.products.length === 0 ? (
               <AppText variant="small" color={colors.muted} style={{ marginBottom: 10 }}>
                 No products yet. Add your first one below, or use a product idea from your business plan.
@@ -345,7 +349,7 @@ export default function BusinessDashboardScreen() {
               <View style={styles.stateBox}>
                 <Ionicons name="receipt-outline" size={30} color={colors.muted} />
                 <AppText variant="small" color={colors.muted} style={[styles.center, { marginTop: 8 }]}>
-                  No orders yet. When customers order your products, they will appear here.
+                  No orders yet. Selling your products to customers through the CodeHills Shop is coming in a later update. Orders will appear here then.
                 </AppText>
               </View>
             ) : (
