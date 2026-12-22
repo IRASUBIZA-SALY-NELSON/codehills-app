@@ -511,7 +511,8 @@ export const collections = {
     delegate: prisma.event,
     search: ['title', 'location', 'summary'],
     publishField: 'isPublished',
-    orderBy: { createdAt: 'desc' },
+    // Soonest first; events without a date (not announced yet) go last.
+    orderBy: [{ startsAt: { sort: 'asc', nulls: 'last' } }, { createdAt: 'desc' }],
     format: formatEventRow,
     build: eventWrite,
   }),
