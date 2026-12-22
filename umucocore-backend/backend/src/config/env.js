@@ -19,6 +19,8 @@ const schema = z.object({
   GEMINI_MODEL: z.string().default('gemini-2.5-flash'),
   PAYMENT_WEBHOOK_SECRET: z.string().optional(),
   SUPPORT_EMAIL: z.string().email().optional(),
+  // Comma-separated browser origins allowed to call the API (admin dashboard, Expo web).
+  CORS_ORIGINS: z.string().optional(),
   // Outgoing email (pre-order notifications). Gmail: smtp.gmail.com, port 465, an App Password.
   SMTP_HOST: z.string().default('smtp.gmail.com'),
   SMTP_PORT: z.coerce.number().default(465),
@@ -38,4 +40,8 @@ if (!parsed.success) {
 export const env = {
   ...parsed.data,
   isProd: parsed.data.NODE_ENV === 'production',
+  corsOrigins: (parsed.data.CORS_ORIGINS ?? 'http://localhost:5173,http://localhost:8081')
+    .split(',')
+    .map((origin) => origin.trim())
+    .filter(Boolean),
 };

@@ -2,7 +2,7 @@
 
 React Native + Expo (SDK 58) + TypeScript app promoting Rwanda's heritage, tourism, traditional products and local entrepreneurs.
 
-> **Honest status:** this is a runnable **demo build**. Stories, products, places and events are sample data; sign-in and checkout are simulated; no real backend, payment or verified content is connected. See "What is not connected" below.
+> **Honest status:** the app has a backend integration and server-side pre-order flow, but its bundled content is not release-ready. A production build requires the HTTPS API, production EAS variables, real catalog/content records, and the backend email environment described below.
 
 ## Run it (Linux, Android)
 
@@ -49,7 +49,7 @@ Landing, Login, Signup and Onboarding have no bottom bar. Home, Shop, Map, Stori
 
 - Landing → Login or Signup → Home (Signup passes through Onboarding). "Skip" enters as a guest.
 - Home → Stories → Story Details → Read next.
-- Home → Shop → Product Details → Cart → Checkout (demo) → Reward → Story Details.
+- Home → Shop → Product Details → Cart → Request pre-order → Reward → Story Details.
 - Home/Profile → Map → Destination Details; Home → Events → Event Details.
 - Profile → My Business → Create Business → Business Dashboard.
 
@@ -85,7 +85,7 @@ No endpoint URLs, keys or environment variables were invented; the HTTP services
 
 - **Images are placeholders.** Everything in `assets/images/` is generated artwork, **not photographs**, and the logo is a **stand-in I drew**, not your official logo. Replace `assets/images/logo.png` with your logo file (keep square, same name) and the other files with licensed photography using the same file names: `hero_landing, hero_onboarding, hills, lake_kivu, volcanoes, tea, kigali, imigongo, basket, coffee, honey, dance, festival, coffee_harvest, artisan` (`.jpg`). Also replace `assets/icon.png`, `android-icon-foreground.png` and `splash-icon.png` with your logo. The design reference image could not be reproduced with real photography.
 - **Authentication is a demo**: any well-formed email/phone and 6+ character password signs in; nothing is verified. Google sign-in and password reset are placeholders.
-- **Checkout is a demo**: no payment is taken and no real order is created. Orders, rewards and the order-confirmation delivery progress are clearly labelled as demo/illustrative.
+- **Pre-orders do not take payment in the app.** They are sent to the backend, which emails the team and the customer when `SMTP_USER` and `SMTP_PASS` (a Gmail App Password) are set on the backend; `ORDER_ADMIN_EMAIL` sets who receives them. Email failures are kept on the order, appear in the admin dashboard and can be sent again from there.
 - **Map:** uses `react-native-maps`. In Expo Go on Android it should work, but a standalone Android build needs a Google Maps API key (add it under `android.config.googleMaps.apiKey` in `app.json`). If the native map fails, or you tap the toggle button on the map, a simple built-in fallback map is shown. Marker positions are approximate and no distances are displayed.
 - **Events** are samples with no real dates or venues.
 - **Language** preference is saved, but the UI is English only.

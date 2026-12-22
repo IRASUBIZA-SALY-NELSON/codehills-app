@@ -22,7 +22,7 @@ import { Button } from '../components/Button';
 import { colors } from '../theme';
 import { useRootNav } from '../hooks/useRootNav';
 import { useApp } from '../hooks/AppContext';
-import { hasErrors, validateContact, validatePassword, validateRequired } from '../utils/validation';
+import { hasErrors, validateContact, validateNewPassword, validateRequired } from '../utils/validation';
 import { useGoogleSignIn } from '../services/googleAuth';
 import { authService } from '../services/auth';
 import { images } from '../data/images';
@@ -186,7 +186,7 @@ export default function SignupScreen() {
     const next = {
       fullName: validateRequired(fullName, 'your full name', 2),
       contact: validateContact(contact),
-      password: validatePassword(password),
+      password: validateNewPassword(password),
       confirmPassword: passwordMismatch ?? validateRequired(confirmPassword, 'confirm password', 1),
     };
     setErrors(next);

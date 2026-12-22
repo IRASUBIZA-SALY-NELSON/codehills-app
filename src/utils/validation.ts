@@ -24,6 +24,15 @@ export function validatePassword(value: string): string | undefined {
   return undefined;
 }
 
+/** Minimum the server accepts for a new password (sign-up, change password). */
+export const NEW_PASSWORD_MIN = 12;
+
+export function validateNewPassword(value: string): string | undefined {
+  if (!value) return 'Enter a password';
+  if (value.length < NEW_PASSWORD_MIN) return `Use at least ${NEW_PASSWORD_MIN} characters`;
+  return undefined;
+}
+
 export function validateRequired(value: string, label: string, min = 1): string | undefined {
   const v = value.trim();
   if (!v) return `Enter ${label}`;
