@@ -1,10 +1,12 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { statsApi } from '../api/endpoints';
-import type { OrderStatus, RecentOrder, RecentUser, Stats } from '../api/types';
+import type { OrderStatus, RecentOrder, RecentUser, Stats, TrendWeek } from '../api/types';
 import { Badge } from '../components/Badge';
 import { Button } from '../components/Button';
 import { Card } from '../components/Card';
+import { AreaChart, BarList, ColumnChart } from '../components/charts';
+import type { ChartPoint } from '../components/charts';
 import { DataTable } from '../components/DataTable';
 import type { Column } from '../components/DataTable';
 import { Icon } from '../components/Icon';
@@ -95,6 +97,103 @@ const CONTENT: { key: keyof Stats['content']; label: string; to: string; icon: I
   { key: 'learning', label: 'Lessons', to: '/learning', icon: 'lessons' },
 ];
 
+function weekLabel(week: string, long = false): string {
+  const date = new Date(`${week}T12:00:00Z`);
+  return date.toLocaleDateString('en-GB', {
+    day: 'numeric',
+    month: 'short',
+    ...(long ? { year: 'numeric' } : {}),
+    timeZone: 'UTC',
+  });
+}
+
+function TipLines({ title, lines }: { title: string; lines: string[] }) {
+  return (
+    <>
+      <span className="chart-tip-title">{title}</span>
+      {lines.map((line) => (
+        <span key={line}>{line}</span>
+      ))}
+    </>
+  );
+}
+
+function Delta({ now, before, noun }: { now: number; before: number; noun: string }) {
+  const diff = now - before;
+  if (now === 0 && before === 0) return <span className="chart-note">None in the last four weeks</span>;
+  const word = diff > 0 ? 'more' : 'fewer';
+  return (
+    <span className="chart-note">
+      {formatNumber(now)} {noun} in the last four weeks
+      {diff === 0 ? ', same as the four before' : `, ${formatNumber(Math.abs(diff))} ${word} than the four before`}
+    </span>
+  );
+}
+
+function sumLast(weeks: TrendWeek[], key: 'orders' | 'newUsers', from: number, to: number): number {
+  return weeks.slice(weeks.length - to, weeks.length - from).reduce((n, w) => n + w[key], 0);
+}
+
+function Charts({ trends }: { trends: NonNullable<Stats['trends']> }) {
+  const { weeks, topProducts } = trends;
+  const thisWeek = weeks.length - 1;
+
+  const orderPoints: ChartPoint[] = weeks.map((w, i) => ({
+    label: `Week of ${weekLabel(w.week, true)}`,
+    tick: i === thisWeek ? 'This wk' : weekLabel(w.week),
+    value: w.orders,
+    tip: (
+      <TipLines
+        title={i === thisWeek ? 'This week so far' : `Week of ${weekLabel(w.week)}`}
+        lines={[
+          `${formatNumber(w.orders)} ${w.orders === 1 ? 'order' : 'orders'}`,
+          `Worth ${formatRwf(w.valueRwf)}, excluding cancelled`,
+        ]}
+      />
+    ),
+  }));
+
+  const peoplePoints: ChartPoint[] = weeks.map((w, i) => ({
+    label: `Week of ${weekLabel(w.week, true)}`,
+    tick: i === thisWeek ? 'This wk' : weekLabel(w.week),
+    value: w.totalUsers,
+    tip: (
+      <TipLines
+        title={i === thisWeek ? 'This week so far' : `Week of ${weekLabel(w.week)}`}
+        lines={[`${formatNumber(w.totalUsers)} people in total`, `${w.newUsers > 0 ? '+' : ''}${formatNumber(w.newUsers)} joined that week`]}
+      />
+    ),
+  }));
+
+  return (
+    <div className="chart-grid">
+      <Card title="Orders per week">
+        <Delta now={sumLast(weeks, 'orders', 0, 4)} before={sumLast(weeks, 'orders', 4, 8)} noun="orders" />
+        <ColumnChart points={orderPoints} caption="Orders per week, last 12 weeks" unit="Orders" />
+      </Card>
+      <Card title="People using the app">
+        <Delta now={sumLast(weeks, 'newUsers', 0, 4)} before={sumLast(weeks, 'newUsers', 4, 8)} noun="joined" />
+        <AreaChart points={peoplePoints} caption="People with an account, by week, last 12 weeks" unit="People" />
+      </Card>
+      <Card title="Most ordered products">
+        <span className="chart-note">Items ordered, not counting cancelled orders</span>
+        {topProducts.length === 0 ? (
+          <p className="chart-empty">Once people order, the favourites show up here.</p>
+        ) : (
+          <BarList
+            caption="Most ordered products"
+            items={topProducts.map((p) => ({
+              label: p.name,
+              value: p.quantity,
+              tip: `${formatNumber(p.quantity)} ${p.quantity === 1 ? 'item' : 'items'} ordered`,
+            }))}
+          />
+        )}
+      </Card>
+    </div>
+  );
+}
+
 export default function Overview() {
   const { data, loading, error, reload } = useAsync(() => statsApi.get(), []);
 
@@ -162,6 +261,8 @@ export default function Overview() {
           Not counting cancelled orders
         </Metric>
       </section>
+
+      {data.trends ? <Charts trends={data.trends} /> : null}
 
       <Card title="Orders by stage">
         {stageTotal === 0 ? (

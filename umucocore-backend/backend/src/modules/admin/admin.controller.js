@@ -3,6 +3,7 @@ import { asyncHandler, ok } from '../../utils/http.js';
 import { badRequest, notFound } from '../../utils/errors.js';
 import { deliverOrderEmails } from '../orders/orders.emails.js';
 import { isMailConfigured } from '../../config/mailer.js';
+import { buildTrends, trendWindowStart } from './admin.trends.js';
 
 /**
  * Pre-order lifecycle: pending → confirmed → fulfilled (or cancelled).
@@ -71,7 +72,9 @@ export function formatAdminOrder(o) {
 // ─── Overview ─────────────────────────────────────────────────
 
 export const getStats = asyncHandler(async (_req, res) => {
-  const weekAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
+  const now = new Date();
+  const weekAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
+  const trendStart = trendWindowStart(now);
 
   const [
     usersTotal,
@@ -91,6 +94,10 @@ export const getStats = asyncHandler(async (_req, res) => {
     learning,
     recentUsers,
     recentOrders,
+    trendOrders,
+    trendUsers,
+    usersBeforeTrend,
+    productTotals,
   ] = await Promise.all([
     prisma.user.count(),
     prisma.user.count({ where: { isActive: true } }),
@@ -112,6 +119,19 @@ export const getStats = asyncHandler(async (_req, res) => {
       orderBy: { createdAt: 'desc' },
       take: 5,
       include: { lines: true },
+    }),
+    prisma.order.findMany({
+      where: { createdAt: { gte: trendStart } },
+      select: { createdAt: true, totalRwf: true, status: true },
+    }),
+    prisma.user.findMany({ where: { createdAt: { gte: trendStart } }, select: { createdAt: true } }),
+    prisma.user.count({ where: { createdAt: { lt: trendStart } } }),
+    prisma.orderLine.groupBy({
+      by: ['productName'],
+      where: { order: { status: { not: 'cancelled' } } },
+      _sum: { quantity: true },
+      orderBy: { _sum: { quantity: 'desc' } },
+      take: 6,
     }),
   ]);
 
@@ -145,6 +165,13 @@ export const getStats = asyncHandler(async (_req, res) => {
     },
     recentUsers: recentUsers.map((u) => formatAdminUser(u)),
     recentOrders: recentOrders.map((o) => formatAdminOrder(o)),
+    trends: buildTrends({
+      orders: trendOrders,
+      users: trendUsers,
+      usersBefore: usersBeforeTrend,
+      topProducts: productTotals.map((p) => ({ productName: p.productName, quantity: p._sum.quantity ?? 0 })),
+      now,
+    }),
   });
 });
 

@@ -91,6 +91,20 @@ export interface Stats {
   };
   recentUsers: RecentUser[];
   recentOrders: RecentOrder[];
+  /** Missing when the API is older than the dashboard. */
+  trends?: {
+    weeks: TrendWeek[];
+    topProducts: { name: string; quantity: number }[];
+  };
+}
+
+export interface TrendWeek {
+  /** Monday the week starts on, "YYYY-MM-DD" (Kigali calendar). */
+  week: string;
+  orders: number;
+  valueRwf: number;
+  newUsers: number;
+  totalUsers: number;
 }
 
 // ─── Users ───────────────────────────────────────────────────────────────────
