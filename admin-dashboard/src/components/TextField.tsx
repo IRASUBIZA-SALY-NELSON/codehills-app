@@ -1,4 +1,5 @@
 import type { ChangeEvent } from 'react';
+import { Icon } from './Icon';
 
 interface FieldShellProps {
   label?: string;
@@ -28,6 +29,9 @@ export interface TextFieldProps {
   rows?: number;
   disabled?: boolean;
   id?: string;
+  autoComplete?: string;
+  /** Accessible name when there is no visible label (e.g. search boxes). */
+  ariaLabel?: string;
 }
 
 export function TextField({
@@ -41,6 +45,8 @@ export function TextField({
   rows = 4,
   disabled = false,
   id,
+  autoComplete,
+  ariaLabel,
 }: TextFieldProps) {
   const handleChange = (event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     onChange(event.target.value);
@@ -59,15 +65,20 @@ export function TextField({
           onChange={handleChange}
         />
       ) : (
-        <input
-          id={id}
-          className="input"
-          type={type}
-          value={value}
-          placeholder={placeholder}
-          disabled={disabled}
-          onChange={handleChange}
-        />
+        <span className={type === 'search' ? 'input-wrap input-wrap--search' : 'input-wrap'}>
+          {type === 'search' ? <Icon name="search" size={18} className="input-icon" /> : null}
+          <input
+            id={id}
+            className="input"
+            type={type}
+            value={value}
+            placeholder={placeholder}
+            disabled={disabled}
+            autoComplete={autoComplete}
+            aria-label={ariaLabel ?? (label ? undefined : placeholder)}
+            onChange={handleChange}
+          />
+        </span>
       )}
     </FieldShell>
   );
@@ -81,6 +92,9 @@ export interface SelectFieldProps {
   onChange: (value: string) => void;
   disabled?: boolean;
   id?: string;
+  /** Optional display names for option values. */
+  labels?: Record<string, string>;
+  ariaLabel?: string;
 }
 
 export function SelectField({
@@ -91,6 +105,8 @@ export function SelectField({
   onChange,
   disabled = false,
   id,
+  labels,
+  ariaLabel,
 }: SelectFieldProps) {
   return (
     <FieldShell label={label} hint={hint} htmlFor={id}>
@@ -99,11 +115,12 @@ export function SelectField({
         className="select"
         value={value}
         disabled={disabled}
+        aria-label={ariaLabel}
         onChange={(event) => onChange(event.target.value)}
       >
         {options.map((option) => (
           <option key={option} value={option}>
-            {option}
+            {labels?.[option] ?? (option === '' ? 'None' : option)}
           </option>
         ))}
       </select>

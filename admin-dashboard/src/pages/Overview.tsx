@@ -1,49 +1,98 @@
+import type { ReactNode } from 'react';
+import { Link } from 'react-router-dom';
 import { statsApi } from '../api/endpoints';
-import type { OrderStatus, PaymentStatus } from '../api/types';
+import type { OrderStatus, RecentOrder, RecentUser, Stats } from '../api/types';
 import { Badge } from '../components/Badge';
+import { Button } from '../components/Button';
 import { Card } from '../components/Card';
 import { DataTable } from '../components/DataTable';
 import type { Column } from '../components/DataTable';
+import { Icon } from '../components/Icon';
+import type { IconName } from '../components/Icon';
 import { ErrorState, Spinner } from '../components/Spinner';
 import { useAsync } from '../hooks/useAsync';
-import type { RecentOrder, RecentUser } from '../api/types';
-import { formatDate, formatNumber, formatRwf, titleCase } from '../utils/format';
-import { Button } from '../components/Button';
+import { formatDate, formatNumber, formatRwf } from '../utils/format';
 
-const userColumns: Column<RecentUser>[] = [
-  { key: 'fullName', header: 'Name' },
-  { key: 'contact', header: 'Contact' },
-  { key: 'role', header: 'Role', render: (row) => <Badge value={row.role} /> },
-  { key: 'authProvider', header: 'Provider' },
-  {
-    key: 'isActive',
-    header: 'Status',
-    render: (row) => <Badge value={row.isActive ? 'Active' : 'Inactive'} />,
-  },
-  { key: 'createdAt', header: 'Joined', render: (row) => formatDate(row.createdAt) },
+type Stage = 'pending' | 'confirmed' | 'fulfilled' | 'cancelled';
+
+/** Older orders used a longer lifecycle; fold those statuses into today's four stages. */
+const STAGE_OF: Record<OrderStatus, Stage> = {
+  pending: 'pending',
+  placed: 'pending',
+  confirmed: 'confirmed',
+  preparing: 'confirmed',
+  shipped: 'confirmed',
+  fulfilled: 'fulfilled',
+  delivered: 'fulfilled',
+  cancelled: 'cancelled',
+};
+
+const STAGES: { key: Stage; label: string }[] = [
+  { key: 'pending', label: 'Waiting for a reply' },
+  { key: 'confirmed', label: 'Confirmed' },
+  { key: 'fulfilled', label: 'Fulfilled' },
+  { key: 'cancelled', label: 'Cancelled' },
 ];
 
+function countStages(byStatus: Stats['orders']['byStatus']): Record<Stage, number> {
+  const counts: Record<Stage, number> = { pending: 0, confirmed: 0, fulfilled: 0, cancelled: 0 };
+  for (const [status, count] of Object.entries(byStatus) as [OrderStatus, number][]) {
+    const stage = STAGE_OF[status];
+    if (stage) counts[stage] += count;
+  }
+  return counts;
+}
+
 const orderColumns: Column<RecentOrder>[] = [
-  { key: 'customerName', header: 'Customer' },
   {
-    key: 'itemCount',
-    header: 'Items',
-    align: 'right',
-    render: (row) => formatNumber(row.itemCount),
+    key: 'customerName',
+    header: 'Customer',
+    render: (row) => (
+      <span className="cell-stack">
+        <span>{row.customerName}</span>
+        <span className="cell-sub">
+          {formatDate(row.createdAt)} · {formatNumber(row.itemCount)}{' '}
+          {row.itemCount === 1 ? 'item' : 'items'}
+        </span>
+      </span>
+    ),
   },
+  { key: 'status', header: 'Status', render: (row) => <Badge value={row.status} /> },
   {
     key: 'totalRwf',
     header: 'Total',
     align: 'right',
-    render: (row) => formatRwf(row.totalRwf),
+    render: (row) => <span className="num">{formatRwf(row.totalRwf)}</span>,
   },
-  { key: 'status', header: 'Status', render: (row) => <Badge value={row.status} /> },
+];
+
+const userColumns: Column<RecentUser>[] = [
   {
-    key: 'paymentStatus',
-    header: 'Payment',
-    render: (row) => <Badge value={row.paymentStatus} />,
+    key: 'fullName',
+    header: 'Name',
+    render: (row) => (
+      <span className="cell-stack">
+        <span>{row.fullName}</span>
+        <span className="cell-sub">{row.contact}</span>
+      </span>
+    ),
   },
-  { key: 'createdAt', header: 'Placed', render: (row) => formatDate(row.createdAt) },
+  {
+    key: 'authProvider',
+    header: 'Signed up with',
+    render: (row) => (row.authProvider === 'google' ? 'Google' : 'Email or phone'),
+  },
+  { key: 'createdAt', header: 'Joined', render: (row) => formatDate(row.createdAt) },
+];
+
+const CONTENT: { key: keyof Stats['content']; label: string; to: string; icon: IconName }[] = [
+  { key: 'stories', label: 'Stories', to: '/stories', icon: 'stories' },
+  { key: 'destinations', label: 'Places', to: '/destinations', icon: 'places' },
+  { key: 'events', label: 'Events', to: '/events', icon: 'events' },
+  { key: 'products', label: 'Products', to: '/products', icon: 'products' },
+  { key: 'artisans', label: 'Artisans', to: '/artisans', icon: 'artisans' },
+  { key: 'businesses', label: 'Businesses', to: '/businesses', icon: 'businesses' },
+  { key: 'learning', label: 'Lessons', to: '/learning', icon: 'lessons' },
 ];
 
 export default function Overview() {
@@ -53,7 +102,7 @@ export default function Overview() {
     return (
       <div className="page">
         <div className="page-loading">
-          <Spinner label="Loading overview" />
+          <Spinner label="Loading the overview…" />
         </div>
       </div>
     );
@@ -63,91 +112,188 @@ export default function Overview() {
     return (
       <div className="page">
         <Card>
-          <ErrorState message={error ?? 'Unable to load overview.'} onRetry={reload} />
+          <ErrorState message={error ?? 'The overview could not be loaded.'} onRetry={reload} />
         </Card>
       </div>
     );
   }
 
-  const contentEntries: { label: string; value: number }[] = [
-    { label: 'Stories', value: data.content.stories },
-    { label: 'Destinations', value: data.content.destinations },
-    { label: 'Events', value: data.content.events },
-    { label: 'Products', value: data.content.products },
-    { label: 'Artisans', value: data.content.artisans },
-    { label: 'Businesses', value: data.content.businesses },
-    { label: 'Learning', value: data.content.learning },
-  ];
-
-  const statusEntries = Object.entries(data.orders.byStatus) as [OrderStatus, number][];
-  const paymentEntries = Object.entries(data.orders.byPayment) as [PaymentStatus, number][];
+  const stages = countStages(data.orders.byStatus);
+  const stageTotal = STAGES.reduce((sum, stage) => sum + stages[stage.key], 0);
 
   return (
     <div className="page">
-      <div className="toolbar">
-        <p className="page-intro">Snapshot of platform activity across users, orders and content.</p>
-        <Button variant="secondary" size="sm" onClick={reload}>
-          Refresh
-        </Button>
-      </div>
+      <section className="attention" aria-labelledby="attention-title">
+        <div className="attention-head">
+          <h2 id="attention-title" className="section-heading">
+            Needs your attention
+          </h2>
+          <Button variant="ghost" size="sm" onClick={reload}>
+            <Icon name="refresh" size={15} />
+            Refresh
+          </Button>
+        </div>
+        <div className="attention-grid">
+          <AttentionCard
+            count={stages.pending}
+            tone="wait"
+            title={stages.pending === 1 ? 'order is waiting for a reply' : 'orders are waiting for a reply'}
+            hint="Call or message the customer, then mark the order confirmed or cancelled."
+            done="No orders are waiting for a reply."
+          />
+          <AttentionCard
+            count={stages.confirmed}
+            tone="info"
+            title={stages.confirmed === 1 ? 'confirmed order to fulfil' : 'confirmed orders to fulfil'}
+            hint="Mark each one fulfilled once the customer has their items."
+            done="Every confirmed order has been fulfilled."
+          />
+        </div>
+      </section>
 
-      <h2 className="section-heading">Key metrics</h2>
-      <div className="kpi-grid">
-        <KpiCard label="Total users" value={formatNumber(data.users.total)} />
-        <KpiCard label="Active users" value={formatNumber(data.users.active)} />
-        <KpiCard label="New this week" value={formatNumber(data.users.newThisWeek)} />
-        <KpiCard label="Google accounts" value={formatNumber(data.users.googleAccounts)} />
-        <KpiCard label="Total orders" value={formatNumber(data.orders.total)} />
-        <KpiCard label="Revenue" value={formatRwf(data.orders.revenueRwf)} />
-      </div>
+      <section className="metrics" aria-label="Key numbers">
+        <Metric label="People using the app" value={formatNumber(data.users.total)}>
+          {formatNumber(data.users.active)} active · {formatNumber(data.users.googleAccounts)} with
+          Google
+        </Metric>
+        <Metric label="Joined this week" value={formatNumber(data.users.newThisWeek)} />
+        <Metric label="Orders" value={formatNumber(data.orders.total)} />
+        <Metric label="Value of orders" value={formatRwf(data.orders.revenueRwf)}>
+          Not counting cancelled orders
+        </Metric>
+      </section>
 
-      <h2 className="section-heading">Orders by status</h2>
-      <div className="kpi-grid">
-        {statusEntries.map(([status, count]) => (
-          <KpiCard key={status} label={titleCase(status)} value={formatNumber(count)} />
-        ))}
-      </div>
-
-      <h2 className="section-heading">Orders by payment</h2>
-      <div className="kpi-grid">
-        {paymentEntries.map(([status, count]) => (
-          <KpiCard key={status} label={titleCase(status)} value={formatNumber(count)} />
-        ))}
-      </div>
-
-      <h2 className="section-heading">Content</h2>
-      <div className="kpi-grid">
-        {contentEntries.map((entry) => (
-          <KpiCard key={entry.label} label={entry.label} value={formatNumber(entry.value)} />
-        ))}
-      </div>
-
-      <Card title="Recent users">
-        <DataTable
-          columns={userColumns}
-          rows={data.recentUsers}
-          rowKey={(row) => row.id}
-          emptyMessage="No recent users."
-        />
+      <Card title="Orders by stage">
+        {stageTotal === 0 ? (
+          <p className="muted-note">No orders yet.</p>
+        ) : (
+          <>
+            <div className="stage-bar" role="img" aria-label={STAGES.map((s) => `${s.label}: ${stages[s.key]}`).join(', ')}>
+              {STAGES.map((stage) =>
+                stages[stage.key] > 0 ? (
+                  <span
+                    key={stage.key}
+                    className={`stage-bar-part stage--${stage.key}`}
+                    style={{ flexGrow: stages[stage.key] }}
+                  />
+                ) : null,
+              )}
+            </div>
+            <ul className="stage-legend">
+              {STAGES.map((stage) => (
+                <li key={stage.key}>
+                  <span className={`stage-swatch stage--${stage.key}`} aria-hidden="true" />
+                  <span className="stage-legend-label">{stage.label}</span>
+                  <span className="stage-legend-value">{formatNumber(stages[stage.key])}</span>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
       </Card>
 
-      <Card title="Recent orders">
-        <DataTable
-          columns={orderColumns}
-          rows={data.recentOrders}
-          rowKey={(row) => row.id}
-          emptyMessage="No recent orders."
-        />
-      </Card>
+      <div className="split">
+        <Card
+          title="Latest orders"
+          actions={
+            <Link className="text-link" to="/orders">
+              All orders <Icon name="chevronRight" size={14} />
+            </Link>
+          }
+        >
+          <DataTable
+            columns={orderColumns}
+            rows={data.recentOrders}
+            rowKey={(row) => row.id}
+            emptyMessage="No orders yet."
+          />
+        </Card>
+        <Card
+          title="Newest people"
+          actions={
+            <Link className="text-link" to="/users">
+              All people <Icon name="chevronRight" size={14} />
+            </Link>
+          }
+        >
+          <DataTable
+            columns={userColumns}
+            rows={data.recentUsers}
+            rowKey={(row) => row.id}
+            emptyMessage="Nobody has signed up yet."
+          />
+        </Card>
+      </div>
+
+      <section aria-labelledby="content-title">
+        <h2 id="content-title" className="section-heading">
+          In the app
+        </h2>
+        <div className="content-grid">
+          {CONTENT.map((item) => (
+            <Link key={item.key} to={item.to} className="content-tile">
+              <span className="content-tile-icon" aria-hidden="true">
+                <Icon name={item.icon} size={18} />
+              </span>
+              <span className="content-tile-value">{formatNumber(data.content[item.key])}</span>
+              <span className="content-tile-label">{item.label}</span>
+            </Link>
+          ))}
+        </div>
+      </section>
     </div>
   );
 }
 
-function KpiCard({ label, value }: { label: string; value: string }) {
+function AttentionCard({
+  count,
+  tone,
+  title,
+  hint,
+  done,
+}: {
+  count: number;
+  tone: 'wait' | 'info';
+  title: string;
+  hint: string;
+  done: string;
+}) {
+  if (count === 0) {
+    return (
+      <div className="attention-card attention-card--clear">
+        <span className="attention-check" aria-hidden="true">
+          <Icon name="check" size={16} />
+        </span>
+        <p className="attention-done">{done}</p>
+      </div>
+    );
+  }
   return (
-    <div className="kpi-card card">
-      <span className="kpi-label">{label}</span>
-      <span className="kpi-value">{value}</span>
+    <Link to="/orders" className={`attention-card attention-card--${tone}`}>
+      <span className="attention-count">{formatNumber(count)}</span>
+      <span className="attention-text">
+        <span className="attention-title">{title}</span>
+        <span className="attention-hint">{hint}</span>
+      </span>
+      <Icon name="chevronRight" size={18} className="attention-arrow" />
+    </Link>
+  );
+}
+
+function Metric({
+  label,
+  value,
+  children,
+}: {
+  label: string;
+  value: string;
+  children?: ReactNode;
+}) {
+  return (
+    <div className="metric">
+      <span className="metric-label">{label}</span>
+      <span className="metric-value">{value}</span>
+      {children ? <span className="metric-sub">{children}</span> : null}
     </div>
   );
 }

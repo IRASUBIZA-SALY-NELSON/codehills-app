@@ -10,6 +10,7 @@ import type { Column } from '../../components/DataTable';
 import { Modal } from '../../components/Modal';
 import { Pagination } from '../../components/Pagination';
 import { CheckboxField, SelectField, TextField } from '../../components/TextField';
+import { Icon } from '../../components/Icon';
 
 export type FieldType = 'text' | 'number' | 'textarea' | 'stringlist' | 'boolean' | 'select';
 
@@ -18,8 +19,18 @@ export interface FieldDef {
   label: string;
   type: FieldType;
   options?: string[];
+  /** Friendly names for select options, keyed by stored value. */
+  optionLabels?: Record<string, string>;
   nullable?: boolean;
   hint?: string;
+  /** Heading of the form group this field belongs to. Fields keep config order. */
+  section?: string;
+  /** Take half the drawer width so two short fields sit side by side. */
+  half?: boolean;
+  /** Turn the stored value into the text shown in the form. */
+  toDraft?: (value: unknown) => string;
+  /** Turn the form text back into the value sent to the API. */
+  toPayload?: (text: string) => unknown;
 }
 
 export interface CollectionConfig<T> {
@@ -31,7 +42,31 @@ export interface CollectionConfig<T> {
   fields: FieldDef[];
   /** When set, rows expose a publish/active toggle that PATCHes this boolean field. */
   publishKey?: 'isPublished' | 'isActive';
+  /** @deprecated The list now shows a Shown/Hidden switch. */
   publishLabels?: { on: string; off: string };
+}
+
+const FILTERS: { value: string; label: string }[] = [
+  { value: '', label: 'All' },
+  { value: 'true', label: 'Shown' },
+  { value: 'false', label: 'Hidden' },
+];
+
+function rowName(row: unknown): string {
+  const source = row as Record<string, unknown>;
+  const name = source.title ?? source.name ?? source.fullName;
+  return typeof name === 'string' && name.trim() ? name : '';
+}
+
+function groupFields(fields: FieldDef[]): { section: string; fields: FieldDef[] }[] {
+  const groups: { section: string; fields: FieldDef[] }[] = [];
+  for (const field of fields) {
+    const section = field.section ?? '';
+    const last = groups[groups.length - 1];
+    if (last && last.section === section) last.fields.push(field);
+    else groups.push({ section, fields: [field] });
+  }
+  return groups;
 }
 
 const PAGE_SIZE = 20;
@@ -60,7 +95,9 @@ function rowToDraft<T>(fields: FieldDef[], row: T): Record<string, unknown> {
   const draft: Record<string, unknown> = {};
   for (const field of fields) {
     const value = source[field.key];
-    if (field.type === 'stringlist') {
+    if (field.toDraft) {
+      draft[field.key] = field.toDraft(value);
+    } else if (field.type === 'stringlist') {
       draft[field.key] = Array.isArray(value) ? value.join('\n') : '';
     } else if (field.type === 'boolean') {
       draft[field.key] = Boolean(value);
@@ -77,6 +114,10 @@ function buildPayload(fields: FieldDef[], draft: Record<string, unknown>): Recor
   const payload: Record<string, unknown> = {};
   for (const field of fields) {
     const raw = draft[field.key];
+    if (field.toPayload) {
+      payload[field.key] = field.toPayload(String(raw ?? ''));
+      continue;
+    }
     switch (field.type) {
       case 'number': {
         if (raw === '' || raw === null || raw === undefined) {
@@ -228,28 +269,56 @@ export function CollectionPage<T extends { id: string }>({
   const rows = data?.items ?? [];
   const total = data?.total ?? 0;
 
+  const switchColumn: Column<T> | null = config.publishKey
+    ? {
+        key: '__shown',
+        header: 'Shown in app',
+        render: (row) => {
+          const source = row as Record<string, unknown>;
+          const on = Boolean(source[config.publishKey ?? '']);
+          const name = rowName(row) || config.itemLabel;
+          return (
+            <button
+              type="button"
+              role="switch"
+              aria-checked={on}
+              aria-label={`Show ${name} in the app`}
+              className={`switch${on ? ' switch--on' : ''}`}
+              disabled={busyId === row.id}
+              onClick={() => togglePublish(row)}
+            >
+              <span className="switch-track" aria-hidden="true">
+                <span className="switch-thumb" />
+              </span>
+              <span className="switch-label">{on ? 'Shown' : 'Hidden'}</span>
+            </button>
+          );
+        },
+      }
+    : null;
+
+  const columns: Column<T>[] = [
+    ...config.columns.filter((column) => column.key !== config.publishKey),
+    ...(switchColumn ? [switchColumn] : []),
+  ];
+
   const renderRowActions = (row: T): ReactNode => {
-    const source = row as Record<string, unknown>;
-    const publishedValue = Boolean(source[config.publishKey ?? '']);
-    const labels = config.publishLabels ?? { on: 'Published', off: 'Draft' };
+    const name = rowName(row) || config.itemLabel.toLowerCase();
     return (
       <div className="row-actions">
         <Button variant="secondary" size="sm" onClick={() => openEdit(row)}>
+          <Icon name="edit" size={15} />
           Edit
         </Button>
-        {config.publishKey ? (
-          <Button
-            variant="ghost"
-            size="sm"
-            disabled={busyId === row.id}
-            onClick={() => togglePublish(row)}
-          >
-            {publishedValue ? labels.on : labels.off}
-          </Button>
-        ) : null}
-        <Button variant="danger" size="sm" onClick={() => setDeleting(row)}>
-          Delete
-        </Button>
+        <button
+          type="button"
+          className="icon-btn icon-btn--danger"
+          aria-label={`Delete ${name}`}
+          title="Delete"
+          onClick={() => setDeleting(row)}
+        >
+          <Icon name="trash" size={16} />
+        </button>
       </div>
     );
   };
@@ -263,33 +332,56 @@ export function CollectionPage<T extends { id: string }>({
               value={search}
               onChange={setSearch}
               type="search"
-              placeholder={`Search ${config.collection}`}
+              placeholder="Search"
+              ariaLabel={`Search ${config.collection}`}
             />
             {supportsPublished ? (
-              <SelectField
-                value={published}
-                onChange={(value) => {
-                  setPublished(value);
-                  setPage(1);
-                }}
-                options={['', 'true', 'false']}
-              />
+              <div className="segmented" role="group" aria-label="Filter by visibility">
+                {FILTERS.map((filter) => (
+                  <button
+                    key={filter.value || 'all'}
+                    type="button"
+                    className={`segmented-item${published === filter.value ? ' segmented-item--active' : ''}`}
+                    aria-pressed={published === filter.value}
+                    onClick={() => {
+                      setPublished(filter.value);
+                      setPage(1);
+                    }}
+                  >
+                    {filter.label}
+                  </button>
+                ))}
+              </div>
             ) : null}
           </div>
-          <Button onClick={openCreate}>New {config.itemLabel}</Button>
+          <div className="toolbar-right">
+            {!loading && !error ? (
+              <span className="toolbar-count">
+                {total} {total === 1 ? 'item' : 'items'}
+              </span>
+            ) : null}
+            <Button onClick={openCreate}>
+              <Icon name="plus" size={16} />
+              New {config.itemLabel.toLowerCase()}
+            </Button>
+          </div>
         </div>
 
         {rowError ? <p className="alert alert--error">{rowError}</p> : null}
 
         <DataTable
-          columns={config.columns}
+          columns={columns}
           rows={rows}
           rowKey={(row) => row.id}
           renderActions={renderRowActions}
           loading={loading}
           error={error}
           onRetry={reload}
-          emptyMessage={`No ${config.collection} found.`}
+          emptyMessage={
+            query || published
+              ? 'Nothing matches. Try a different search or filter.'
+              : `No ${config.collection} yet. Add the first one with “New ${config.itemLabel.toLowerCase()}”.`
+          }
         />
 
         {!loading && !error ? (
@@ -314,61 +406,28 @@ export function CollectionPage<T extends { id: string }>({
               Cancel
             </Button>
             <Button onClick={save} disabled={saving}>
-              {saving ? 'Saving...' : 'Save'}
+              {saving ? 'Saving…' : isCreating ? `Add ${config.itemLabel.toLowerCase()}` : 'Save changes'}
             </Button>
           </div>
         }
       >
         {formError ? <p className="alert alert--error">{formError}</p> : null}
         {draft
-          ? config.fields.map((field) => {
-              const value = draft[field.key];
-              if (field.type === 'boolean') {
-                return (
-                  <CheckboxField
-                    key={field.key}
-                    label={field.label}
-                    checked={Boolean(value)}
-                    onChange={(checked) => setField(field.key, checked)}
-                  />
-                );
-              }
-              if (field.type === 'select') {
-                return (
-                  <SelectField
-                    key={field.key}
-                    label={field.label}
-                    hint={field.hint}
-                    options={field.options ?? []}
-                    value={String(value ?? '')}
-                    onChange={(next) => setField(field.key, next)}
-                  />
-                );
-              }
-              if (field.type === 'textarea' || field.type === 'stringlist') {
-                return (
-                  <TextField
-                    key={field.key}
-                    label={field.label}
-                    hint={field.hint}
-                    multiline
-                    rows={field.type === 'stringlist' ? 5 : 4}
-                    value={String(value ?? '')}
-                    onChange={(next) => setField(field.key, next)}
-                  />
-                );
-              }
-              return (
-                <TextField
-                  key={field.key}
-                  label={field.label}
-                  hint={field.hint}
-                  type={field.type === 'number' ? 'number' : 'text'}
-                  value={String(value ?? '')}
-                  onChange={(next) => setField(field.key, next)}
-                />
-              );
-            })
+          ? groupFields(config.fields).map((group, groupIndex) => (
+              <fieldset className="form-section" key={`${group.section}-${groupIndex}`}>
+                {group.section ? <legend className="form-section-title">{group.section}</legend> : null}
+                <div className="form-grid">
+                  {group.fields.map((field) => (
+                    <div
+                      key={field.key}
+                      className={field.half ? 'form-cell form-cell--half' : 'form-cell'}
+                    >
+                      {renderField(field, draft[field.key], (next) => setField(field.key, next))}
+                    </div>
+                  ))}
+                </div>
+              </fieldset>
+            ))
           : null}
       </Modal>
 
@@ -382,16 +441,64 @@ export function CollectionPage<T extends { id: string }>({
               Cancel
             </Button>
             <Button variant="danger" onClick={confirmDelete} disabled={deletingBusy}>
-              {deletingBusy ? 'Deleting...' : 'Delete'}
+              {deletingBusy ? 'Deleting…' : 'Delete'}
             </Button>
           </div>
         }
       >
         <p className="confirm-text">
-          Are you sure you want to delete this {config.itemLabel.toLowerCase()}? This action cannot
-          be undone.
+          {deleting && rowName(deleting) ? (
+            <>
+              <strong>{rowName(deleting)}</strong> will be removed from the app straight away.
+            </>
+          ) : (
+            <>This {config.itemLabel.toLowerCase()} will be removed from the app straight away.</>
+          )}{' '}
+          This can’t be undone. To take it out of the app for now, switch off “Shown in app”
+          instead.
         </p>
       </Modal>
     </div>
+  );
+}
+
+function renderField(field: FieldDef, value: unknown, onChange: (next: unknown) => void): ReactNode {
+  if (field.type === 'boolean') {
+    return (
+      <CheckboxField label={field.label} checked={Boolean(value)} onChange={(checked) => onChange(checked)} />
+    );
+  }
+  if (field.type === 'select') {
+    return (
+      <SelectField
+        label={field.label}
+        hint={field.hint}
+        options={field.options ?? []}
+        labels={field.optionLabels}
+        value={String(value ?? '')}
+        onChange={(next) => onChange(next)}
+      />
+    );
+  }
+  if (field.type === 'textarea' || field.type === 'stringlist') {
+    return (
+      <TextField
+        label={field.label}
+        hint={field.hint ?? (field.type === 'stringlist' ? 'One per line.' : undefined)}
+        multiline
+        rows={field.type === 'stringlist' ? 4 : 4}
+        value={String(value ?? '')}
+        onChange={(next) => onChange(next)}
+      />
+    );
+  }
+  return (
+    <TextField
+      label={field.label}
+      hint={field.hint}
+      type={field.type === 'number' ? 'number' : 'text'}
+      value={String(value ?? '')}
+      onChange={(next) => onChange(next)}
+    />
   );
 }

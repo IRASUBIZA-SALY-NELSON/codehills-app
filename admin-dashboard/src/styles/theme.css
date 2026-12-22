@@ -1,26 +1,59 @@
 :root {
-  --chocolate: #4a2e1c;
-  --dark-brown: #000000;
-  --caramel: #a87542;
+  /* Surfaces */
+  --bg: #f4f4f1;
+  --surface: #ffffff;
+  --surface-2: #f9f8f5;
+  --line: #e4e1da;
+  --line-strong: #d3cec4;
+
+  /* Text */
+  --text: #1f1812;
+  --text-2: #6b5e52;
+  --text-3: #968a7e;
+
+  /* Brand */
+  --ink: #22180f;
+  --ink-2: #2e2218;
+  --ink-line: rgba(255, 255, 255, 0.08);
+  --ink-text: #e9e1d6;
+  --ink-text-2: #a89a8a;
+  --brand: #4a2e1c;
+  --brand-hover: #5b3a24;
   --ochre: #c99a52;
-  --cream: #f7f0e5;
-  --sandstone: #e6d5bc;
-  --white: #ffffff;
-  --muted: #7a6555;
-  --border: #e1d2bb;
-  --danger: #9b2c2c;
-  --olive: #6b7b3a;
+  --ochre-soft: #f6ecdb;
 
-  --shadow-soft: 0 6px 12px rgba(43, 33, 27, 0.12);
-  --overlay: rgba(43, 33, 27, 0.55);
+  /* Status tones (Rwanda flag) */
+  --good: #20603d;
+  --good-bg: #e3f0e8;
+  --wait: #7a5b00;
+  --wait-bg: #fff6c7;
+  --wait-dot: #e5be01;
+  --info: #00658c;
+  --info-bg: #e0f3fb;
+  --info-dot: #00a1de;
+  --bad: #b42318;
+  --bad-bg: #fdecea;
+  --neutral: #5c5248;
+  --neutral-bg: #efece7;
 
-  --radius-sm: 10px;
-  --radius-md: 14px;
-  --radius-lg: 20px;
-  --radius-xl: 28px;
+  --focus: 0 0 0 3px rgba(201, 154, 82, 0.45);
+  --shadow-1: 0 1px 2px rgba(34, 24, 15, 0.06);
+  --shadow-2: 0 8px 24px rgba(34, 24, 15, 0.12);
+  --shadow-3: 0 24px 64px rgba(34, 24, 15, 0.24);
+  --overlay: rgba(34, 24, 15, 0.45);
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
   --radius-pill: 999px;
 
-  --font: 'Manrope', system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --font: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'Outfit', var(--font);
+  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 
-  --sidebar-width: 248px;
+  --sidebar-width: 252px;
+
+  /* Imigongo tiles */
+  --imigongo-band: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='12'%3E%3Cpath d='M0 12 L8 2 L16 12' stroke='%23C99A52' stroke-width='2' fill='none'/%3E%3C/svg%3E");
+  --imigongo-panel: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48'%3E%3Cg fill='none' stroke='%23C99A52' stroke-width='2'%3E%3Cpath d='M24 2 L46 24 L24 46 L2 24 Z'/%3E%3Cpath d='M24 12 L36 24 L24 36 L12 24 Z' stroke='%23F6ECDB' stroke-opacity='0.5'/%3E%3C/g%3E%3Cpath d='M24 20 L28 24 L24 28 L20 24 Z' fill='%23C99A52'/%3E%3C/svg%3E");
 }

@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import type { ReactNode } from 'react';
+import { Icon } from './Icon';
 
 export interface ModalProps {
   open: boolean;
@@ -45,7 +46,7 @@ export function Modal({
         <header className="modal-header">
           <h3 className="modal-title">{title}</h3>
           <button type="button" className="modal-close" aria-label="Close" onClick={onClose}>
-            &times;
+            <Icon name="close" size={18} />
           </button>
         </header>
         <div className="modal-body">{children}</div>

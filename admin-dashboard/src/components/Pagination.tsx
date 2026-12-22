@@ -15,7 +15,7 @@ export function Pagination({ page, pageSize, total, onPageChange }: PaginationPr
   return (
     <div className="pagination">
       <span className="pagination-info">
-        Showing {from}-{to} of {total}
+        {total === 0 ? 'Nothing to show' : <>{from}–{to} of {total}</>}
       </span>
       <div className="pagination-controls">
         <Button

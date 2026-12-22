@@ -32,7 +32,7 @@ export default function Login() {
       await login(contact.trim(), password, rememberMe);
       navigate(from, { replace: true });
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Unable to sign in.');
+      setError(err instanceof Error ? err.message : 'Could not sign in. Check your email and password.');
     } finally {
       setSubmitting(false);
     }
@@ -40,25 +40,35 @@ export default function Login() {
 
   return (
     <div className="login-page">
-      <div className="login-card card">
-        <div className="login-brand">
-          <span className="sidebar-logo" aria-hidden="true">
-            CH
-          </span>
-          <h2 className="login-title">CodeHills Admin</h2>
-          <p className="login-subtitle">Sign in with your administrator account.</p>
+      <section className="login-art" aria-hidden="true">
+        <div className="login-art-pattern" />
+        <div className="login-art-text">
+          <span className="brand-mark brand-mark--large" />
+          <p className="login-art-title">CodeHills</p>
+          <p className="login-art-line">Culture, places and makers of Rwanda, managed in one place.</p>
         </div>
+      </section>
 
-        <form onSubmit={onSubmit} className="login-form">
-          {error ? <p className="alert alert--error">{error}</p> : null}
+      <section className="login-panel">
+        <form onSubmit={onSubmit} className="login-form" noValidate>
+          <h1 className="login-title">Sign in to the admin</h1>
+          <p className="login-subtitle">Use the email and password of your administrator account.</p>
+
+          {error ? (
+            <p className="alert alert--error" role="alert">
+              {error}
+            </p>
+          ) : null}
 
           <TextField
             id="login-contact"
-            label="Contact"
+            label="Email"
+            type="email"
             value={contact}
             onChange={setContact}
-            placeholder="email or phone"
+            placeholder="you@codehills.rw"
             disabled={submitting}
+            autoComplete="username"
           />
           <TextField
             id="login-password"
@@ -66,22 +76,22 @@ export default function Login() {
             type="password"
             value={password}
             onChange={setPassword}
-            placeholder="Your password"
             disabled={submitting}
+            autoComplete="current-password"
           />
 
           <CheckboxField
-            label="Remember me"
+            label="Keep me signed in on this computer"
             checked={rememberMe}
             onChange={setRememberMe}
             disabled={submitting}
           />
 
-          <Button type="submit" disabled={submitting || !contact.trim() || !password}>
-            {submitting ? 'Signing in...' : 'Sign in'}
+          <Button type="submit" className="btn--block" disabled={submitting || !contact.trim() || !password}>
+            {submitting ? 'Signing in…' : 'Sign in'}
           </Button>
         </form>
-      </div>
+      </section>
     </div>
   );
 }

@@ -14,20 +14,23 @@ import { formatDate, formatNumber } from '../utils/format';
 const PAGE_SIZE = 20;
 
 const columns: Column<UserRow>[] = [
-  { key: 'fullName', header: 'Name' },
   {
-    key: 'contact',
-    header: 'Contact',
+    key: 'fullName',
+    header: 'Person',
     render: (row) => (
       <span className="cell-stack">
-        <span>{row.contact}</span>
-        <span className="cell-sub">{row.contactType}</span>
+        <span>{row.fullName}</span>
+        <span className="cell-sub">{row.contact}</span>
       </span>
     ),
   },
   { key: 'role', header: 'Role', render: (row) => <Badge value={row.role} /> },
-  { key: 'authProvider', header: 'Provider' },
-  { key: 'language', header: 'Language' },
+  {
+    key: 'authProvider',
+    header: 'Signs in with',
+    render: (row) =>
+      row.authProvider === 'google' ? 'Google' : row.contactType === 'phone' ? 'Phone' : 'Email',
+  },
   {
     key: 'isActive',
     header: 'Status',
@@ -39,7 +42,11 @@ const columns: Column<UserRow>[] = [
     align: 'right',
     render: (row) => formatNumber(row.orderCount),
   },
-  { key: 'createdAt', header: 'Joined', render: (row) => formatDate(row.createdAt) },
+  {
+    key: 'createdAt',
+    header: 'Joined',
+    render: (row) => <span className="num">{formatDate(row.createdAt)}</span>,
+  },
 ];
 
 export default function Users() {
@@ -111,7 +118,7 @@ export default function Users() {
               value={search}
               onChange={setSearch}
               type="search"
-              placeholder="Search name or contact"
+              placeholder="Search name, email or phone"
             />
             <SelectField
               value={role}
@@ -120,6 +127,8 @@ export default function Users() {
                 setPage(1);
               }}
               options={['', 'user', 'admin']}
+              labels={{ '': 'All roles', user: 'Users', admin: 'Admins' }}
+              ariaLabel="Filter by role"
             />
             <SelectField
               value={active}
@@ -128,6 +137,8 @@ export default function Users() {
                 setPage(1);
               }}
               options={['', 'true', 'false']}
+              labels={{ '': 'Any status', true: 'Active', false: 'Inactive' }}
+              ariaLabel="Filter by status"
             />
           </div>
         </div>
@@ -142,7 +153,7 @@ export default function Users() {
           loading={loading}
           error={error}
           onRetry={reload}
-          emptyMessage="No users found."
+          emptyMessage="No people match this search."
         />
 
         {!loading && !error ? (

@@ -42,3 +42,9 @@ export function titleCase(value: string): string {
     .replace(/_/g, ' ')
     .replace(/\b\w/g, (char) => char.toUpperCase());
 }
+
+export function formatTime(value: string): string {
+  const date = toDate(value);
+  if (!date) return '';
+  return date.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+}

@@ -1,18 +1,26 @@
-type BadgeVariant = 'olive' | 'ochre' | 'danger' | 'muted';
+import { titleCase } from '../utils/format';
 
-const OLIVE = new Set(['delivered', 'fulfilled', 'confirmed', 'sent', 'paid', 'active', 'published', 'completed', 'true']);
-const OCHRE = new Set(['placed', 'new', 'pending']);
-const DANGER = new Set(['cancelled', 'canceled', 'failed', 'false']);
+export type BadgeTone = 'good' | 'wait' | 'info' | 'bad' | 'neutral';
 
-export function badgeVariant(value: string): BadgeVariant {
+const GOOD = new Set(['delivered', 'fulfilled', 'sent', 'paid', 'active', 'published', 'completed', 'true', 'admin']);
+const WAIT = new Set(['placed', 'new', 'pending', 'unpaid', 'draft', 'preparing']);
+const INFO = new Set(['confirmed', 'shipped']);
+const BAD = new Set(['cancelled', 'canceled', 'failed', 'false', 'inactive']);
+
+export function badgeTone(value: string): BadgeTone {
   const key = String(value).trim().toLowerCase();
-  if (OLIVE.has(key)) return 'olive';
-  if (OCHRE.has(key)) return 'ochre';
-  if (DANGER.has(key)) return 'danger';
-  return 'muted';
+  if (GOOD.has(key)) return 'good';
+  if (WAIT.has(key)) return 'wait';
+  if (INFO.has(key)) return 'info';
+  if (BAD.has(key)) return 'bad';
+  return 'neutral';
 }
 
-export function Badge({ value }: { value: string }) {
-  const variant = badgeVariant(value);
-  return <span className={`badge badge--${variant}`}>{value}</span>;
+export function Badge({ value, tone }: { value: string; tone?: BadgeTone }) {
+  return (
+    <span className={`badge badge--${tone ?? badgeTone(value)}`}>
+      <span className="badge-dot" aria-hidden="true" />
+      {titleCase(String(value))}
+    </span>
+  );
 }

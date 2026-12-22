@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react';
 import { ordersApi } from '../api/endpoints';
 import type { EmailStatus, OrderRow, OrderStatus, Paginated, PaymentStatus } from '../api/types';
 import { LEGACY_ORDER_STATUSES, ORDER_STATUSES, PAYMENT_STATUSES } from '../api/types';
-import { Badge } from '../components/Badge';
+import { badgeTone } from '../components/Badge';
+import { Icon } from '../components/Icon';
 import { Button } from '../components/Button';
 import { Card } from '../components/Card';
 import { DataTable } from '../components/DataTable';
@@ -10,12 +11,12 @@ import type { Column } from '../components/DataTable';
 import { Pagination } from '../components/Pagination';
 import { TextField } from '../components/TextField';
 import { useAsync } from '../hooks/useAsync';
-import { formatDateTime, formatNumber, formatRwf, titleCase } from '../utils/format';
+import { formatDate, formatNumber, formatRwf, formatTime, titleCase } from '../utils/format';
 
 const PAGE_SIZE = 20;
 
 function shortId(id: string): string {
-  return id.length > 10 ? `${id.slice(0, 8)}...` : id;
+  return id.length > 16 ? `${id.slice(0, 14)}…` : id;
 }
 
 /** Statuses offered for a row: the pre-order lifecycle, plus the row's own legacy status. */
@@ -28,13 +29,29 @@ function emailNeedsAttention(row: OrderRow): boolean {
   return bad(row.email?.admin) || bad(row.email?.customer);
 }
 
+function emailTone(status: EmailStatus | null): 'good' | 'bad' | 'wait' | 'neutral' {
+  if (status === 'sent') return 'good';
+  if (status === 'failed' || status === 'skipped') return 'bad';
+  if (status) return 'wait';
+  return 'neutral';
+}
+
+function EmailPill({ who, status }: { who: string; status: EmailStatus | null }) {
+  const text = status ? titleCase(status) : 'Not sent';
+  return (
+    <span className={`email-pill email-pill--${emailTone(status)}`} title={`${who} email: ${text}`}>
+      <Icon name={status === 'sent' ? 'check' : status === 'failed' || status === 'skipped' ? 'alert' : 'mail'} size={12} />
+      {who}
+    </span>
+  );
+}
+
 function EmailCell({ row }: { row: OrderRow }) {
   const { admin, customer } = row.email ?? { admin: null, customer: null };
-  if (!admin && !customer) return <span className="cell-sub">-</span>;
   return (
-    <span className="cell-stack">
-      <span className="cell-sub">Admin: {admin ?? '-'}</span>
-      <span className="cell-sub">Customer: {row.customerEmail ? (customer ?? '-') : 'no email'}</span>
+    <span className="email-pills">
+      <EmailPill who="Team" status={admin} />
+      {row.customerEmail ? <EmailPill who="Customer" status={customer} /> : null}
     </span>
   );
 }
@@ -91,7 +108,7 @@ export default function Orders() {
     try {
       const updated = await ordersApi.resendEmail(row.id);
       if (emailNeedsAttention(updated)) {
-        setActionError(`Email for ${row.id} still not delivered: ${updated.email.lastError ?? 'unknown error'}`);
+        setActionError(`The email for order ${shortId(row.id)} still did not go out: ${updated.email.lastError ?? "no reason given"}`);
       }
       reload();
     } catch (err) {
@@ -102,15 +119,32 @@ export default function Orders() {
   };
 
   const columns: Column<OrderRow>[] = [
-    { key: 'id', header: 'Order', render: (row) => <span className="mono">{shortId(row.id)}</span> },
-    { key: 'createdAt', header: 'Placed', render: (row) => formatDateTime(row.createdAt) },
+    {
+      key: 'id',
+      header: 'Order',
+      render: (row) => (
+        <span className="mono" title={row.id}>
+          {shortId(row.id)}
+        </span>
+      ),
+    },
+    {
+      key: 'createdAt',
+      header: 'Placed',
+      render: (row) => (
+        <span className="cell-stack num">
+          <span>{formatDate(row.createdAt)}</span>
+          <span className="cell-sub">{formatTime(row.createdAt)}</span>
+        </span>
+      ),
+    },
     {
       key: 'customerName',
       header: 'Customer',
       render: (row) => (
         <span className="cell-stack">
           <span>{row.customerName}</span>
-          <span className="cell-sub">{row.customerEmail ?? row.customerContact ?? '-'}</span>
+          <span className="cell-sub">{row.customerEmail ?? row.customerContact ?? '—'}</span>
         </span>
       ),
     },
@@ -125,14 +159,14 @@ export default function Orders() {
       key: 'totalRwf',
       header: 'Total',
       align: 'right',
-      render: (row) => formatRwf(row.totalRwf),
+      render: (row) => <span className="num">{formatRwf(row.totalRwf)}</span>,
     },
     {
       key: 'status',
       header: 'Status',
       render: (row) => (
         <select
-          className="select select--inline"
+          className={`select select--inline select--${badgeTone(row.status)}`}
           value={row.status}
           disabled={busyId === row.id}
           aria-label="Order status"
@@ -156,7 +190,7 @@ export default function Orders() {
       header: 'Payment',
       render: (row) => (
         <select
-          className="select select--inline"
+          className={`select select--inline select--${badgeTone(row.paymentStatus)}`}
           value={row.paymentStatus}
           disabled={busyId === row.id}
           aria-label="Payment status"
@@ -172,57 +206,80 @@ export default function Orders() {
         </select>
       ),
     },
-    {
-      key: 'paymentMethod',
-      header: 'Method',
-      render: (row) => row.paymentMethod || '-',
-    },
   ];
 
   const renderExpanded = (row: OrderRow) => (
-    <div className="order-lines">
-      <div className="order-lines-head">
-        <span>Product</span>
-        <span>Qty</span>
-        <span>Unit price</span>
-        <span>Subtotal</span>
+    <div className="order-detail">
+      <div className="order-lines">
+        <div className="order-lines-head">
+          <span>Product</span>
+          <span>Qty</span>
+          <span>Unit price</span>
+          <span>Subtotal</span>
+        </div>
+        {row.lines.length === 0 ? (
+          <p className="order-lines-empty">No items were recorded for this order.</p>
+        ) : (
+          row.lines.map((line, index) => (
+            <div className="order-lines-row" key={`${row.id}-${index}`}>
+              <span>{line.productName}</span>
+              <span>{formatNumber(line.quantity)}</span>
+              <span>{formatRwf(line.priceRwf)}</span>
+              <span>{formatRwf(line.priceRwf * line.quantity)}</span>
+            </div>
+          ))
+        )}
+        <div className="order-lines-total">
+          <span>Total</span>
+          <span>{formatRwf(row.totalRwf)}</span>
+        </div>
       </div>
-      {row.lines.length === 0 ? (
-        <p className="order-lines-empty">No line items recorded for this order.</p>
-      ) : (
-        row.lines.map((line, index) => (
-          <div className="order-lines-row" key={`${row.id}-${index}`}>
-            <span>{line.productName}</span>
-            <span>{formatNumber(line.quantity)}</span>
-            <span>{formatRwf(line.priceRwf)}</span>
-            <span>{formatRwf(line.priceRwf * line.quantity)}</span>
+
+      <dl className="order-facts">
+        <div>
+          <dt>Deliver to</dt>
+          <dd>
+            {row.deliveryAddress ? `${row.deliveryAddress}, ` : ''}
+            {row.deliveryCity}
+          </dd>
+        </div>
+        <div>
+          <dt>Payment method</dt>
+          <dd>{row.paymentMethod ? titleCase(row.paymentMethod) : 'Not chosen yet'}</dd>
+        </div>
+        {row.note ? (
+          <div>
+            <dt>Customer note</dt>
+            <dd>{row.note}</dd>
           </div>
-        ))
-      )}
-      <div className="order-lines-meta">
-        <span className="cell-sub">
-          Deliver to: {row.deliveryAddress ? `${row.deliveryAddress}, ` : ''}
-          {row.deliveryCity}
-        </span>
-      </div>
-      {row.note ? <p className="cell-sub">Customer note: {row.note}</p> : null}
-      {row.email?.lastError ? (
-        <p className="alert alert--error">
-          Last email error ({row.email.attempts} attempt{row.email.attempts === 1 ? '' : 's'}): {row.email.lastError}
-        </p>
+        ) : null}
+        <div>
+          <dt>Order id</dt>
+          <dd className="mono">{row.id}</dd>
+        </div>
+      </dl>
+
+      {row.email?.lastError || emailNeedsAttention(row) ? (
+        <div className="order-email-problem">
+          {row.email?.lastError ? (
+            <p className="alert alert--error">
+              The last email failed after {row.email.attempts} attempt
+              {row.email.attempts === 1 ? '' : 's'}: {row.email.lastError}
+            </p>
+          ) : null}
+          {emailNeedsAttention(row) ? (
+            <Button
+              size="sm"
+              variant="secondary"
+              disabled={busyId === row.id}
+              onClick={() => resendEmail(row)}
+            >
+              <Icon name="refresh" size={15} />
+              {busyId === row.id ? 'Sending…' : 'Send the email again'}
+            </Button>
+          ) : null}
+        </div>
       ) : null}
-      {emailNeedsAttention(row) ? (
-        <Button size="sm" variant="secondary" disabled={busyId === row.id} onClick={() => resendEmail(row)}>
-          {busyId === row.id ? 'Sending…' : 'Resend email'}
-        </Button>
-      ) : null}
-      <div className="order-lines-meta">
-        <Badge value={row.status} />
-        <Badge value={row.paymentStatus} />
-        <span className="cell-sub">
-          {row.currency} &middot; {formatRwf(row.totalRwf)}
-        </span>
-      </div>
     </div>
   );
 
@@ -237,6 +294,13 @@ export default function Orders() {
               type="search"
               placeholder="Search customer, email or order id"
             />
+          </div>
+          <div className="toolbar-right">
+            {!loading && !error ? (
+              <span className="toolbar-count">
+                {data?.total ?? 0} {(data?.total ?? 0) === 1 ? 'order' : 'orders'}
+              </span>
+            ) : null}
           </div>
         </div>
 
@@ -272,11 +336,16 @@ export default function Orders() {
               setPage(1);
             }}
           >
-            Email failed
+            <Icon name="alert" size={14} />
+            Email problems
           </button>
         </div>
 
-        {actionError ? <p className="alert alert--error">{actionError}</p> : null}
+        {actionError ? (
+          <p className="alert alert--error" role="alert">
+            {actionError}
+          </p>
+        ) : null}
 
         <DataTable
           columns={columns}
@@ -286,7 +355,7 @@ export default function Orders() {
           loading={loading}
           error={error}
           onRetry={reload}
-          emptyMessage="No orders found."
+          emptyMessage={query || status || emailFailed ? 'No orders match these filters.' : 'No orders yet. They show up here as soon as someone orders in the app.'}
         />
 
         {!loading && !error ? (

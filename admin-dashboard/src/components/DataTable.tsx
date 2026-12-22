@@ -1,6 +1,7 @@
 import { Fragment, useState } from 'react';
 import type { ReactNode } from 'react';
 import { EmptyState, ErrorState, Spinner } from './Spinner';
+import { Icon } from './Icon';
 
 export interface Column<T> {
   key: string;
@@ -54,14 +55,14 @@ export function DataTable<T>({
                 {column.header}
               </th>
             ))}
-            {renderActions ? <th className="col-actions">Actions</th> : null}
+            {renderActions ? <th className="col-actions"><span className="visually-hidden">Actions</span></th> : null}
           </tr>
         </thead>
         <tbody>
           {loading ? (
             <tr>
               <td className="table-message" colSpan={columnCount}>
-                <Spinner label="Loading" />
+                <Spinner label="Loading…" />
               </td>
             </tr>
           ) : error ? (
@@ -82,7 +83,7 @@ export function DataTable<T>({
               const isOpen = Boolean(expanded[id]);
               return (
                 <Fragment key={id}>
-                  <tr>
+                  <tr className={isOpen ? 'is-open' : undefined}>
                     {renderExpanded ? (
                       <td className="col-expander">
                         <button
@@ -92,7 +93,7 @@ export function DataTable<T>({
                           aria-label={isOpen ? 'Collapse row' : 'Expand row'}
                           onClick={() => toggle(id)}
                         >
-                          {isOpen ? '\u2212' : '+'}
+                          <Icon name={isOpen ? 'chevronDown' : 'chevronRight'} size={16} />
                         </button>
                       </td>
                     ) : null}
