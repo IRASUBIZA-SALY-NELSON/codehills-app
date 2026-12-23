@@ -23,7 +23,8 @@ const schema = z.object({
   SMTP_USER: z.string().optional(),
   SMTP_PASS: z.string().optional(),
   MAIL_FROM: z.string().optional(),
-  ORDER_ADMIN_EMAIL: z.string().email().default('mutimutujehope90@gmail.com'),
+  // Who receives new pre-order requests. Falls back to SMTP_USER (the sending mailbox).
+  ORDER_ADMIN_EMAIL: z.string().email().optional(),
 });
 
 const parsed = schema.safeParse(process.env);
@@ -40,4 +41,8 @@ export const env = {
     .split(',')
     .map((origin) => origin.trim())
     .filter(Boolean),
+  /** Recipient of pre-order notifications, or null when none is configured. */
+  orderAdminEmail:
+    parsed.data.ORDER_ADMIN_EMAIL ??
+    (z.string().email().safeParse(parsed.data.SMTP_USER).success ? parsed.data.SMTP_USER : null),
 };

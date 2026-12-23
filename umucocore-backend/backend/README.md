@@ -17,6 +17,6 @@ There is no migrations folder: the schema in `prisma/schema.prisma` is applied w
 
 ## Pre-order email
 
-Set `SMTP_USER`, `SMTP_PASS` (a Gmail App Password), optionally `MAIL_FROM`, and `ORDER_ADMIN_EMAIL` only in the hosted backend environment. `POST /api/orders` stores the request before sending email. Failures are kept on the order, shown in the admin dashboard and can be resent from there.
+Set `SMTP_USER`, `SMTP_PASS` (a Gmail App Password), optionally `MAIL_FROM`, and `ORDER_ADMIN_EMAIL` (who receives pre-orders; defaults to `SMTP_USER`) only in the hosted backend environment. `POST /api/orders` stores the request before sending email. Failures are kept on the order, shown in the admin dashboard and can be resent from there.
 
 Set `CORS_ORIGINS` to the comma-separated browser origins allowed to call the API (for example the hosted admin dashboard). Native app requests are not affected.

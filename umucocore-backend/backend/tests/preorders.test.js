@@ -77,7 +77,7 @@ describe('POST /api/orders (pre-order requests)', () => {
 
     assert.equal(sent.length, 2);
     const [admin, customer] = sent;
-    assert.equal(admin.to, 'mutimutujehope90@gmail.com');
+    assert.equal(admin.to, 'team@example.com');
     assert.equal(admin.subject, `New Pre-Order Request #${order.id}`);
     assert.equal(admin.replyTo, 'aline@example.com');
     assert.match(admin.text, /Agaseke Basket × 2/);
@@ -102,6 +102,22 @@ describe('POST /api/orders (pre-order requests)', () => {
     assert.equal(update.adminEmailStatus, 'failed');
     assert.match(update.emailLastError, /SMTP down/);
     assert.equal(update.emailAttempts, 1);
+  });
+
+  it('skips the team email when no recipient is configured, still confirms to the customer', async () => {
+    arrange();
+    const { env } = await import('../src/config/env.js');
+    const saved = env.orderAdminEmail;
+    env.orderAdminEmail = null;
+    try {
+      const res = await request(app).post('/api/orders').send(BODY);
+      assert.equal(res.status, 201);
+      assert.deepEqual(res.body.data.emailStatus, { admin: 'skipped', customer: 'sent' });
+      assert.equal(sent.length, 1);
+      assert.equal(sent[0].to, 'aline@example.com');
+    } finally {
+      env.orderAdminEmail = saved;
+    }
   });
 
   it('a repeated submit with the same key returns the first order and sends nothing', async () => {

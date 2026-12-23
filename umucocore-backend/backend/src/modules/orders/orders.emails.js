@@ -63,7 +63,7 @@ ${lines
 <p style="color:#555">Reply to this email to contact the customer directly.</p>`;
 
   return {
-    to: env.ORDER_ADMIN_EMAIL,
+    to: env.orderAdminEmail,
     subject: `New Pre-Order Request #${order.id}`,
     replyTo: order.customerEmail,
     text,
@@ -128,9 +128,10 @@ export async function deliverOrderEmails(order) {
 
   // Admin and customer emails go out in parallel.
   const [adminResult, customerResult] = await Promise.all([
-    order.adminEmailStatus !== 'sent' ? sendWithRetry(buildAdminEmail(order)) : null,
+    order.adminEmailStatus !== 'sent' && env.orderAdminEmail ? sendWithRetry(buildAdminEmail(order)) : null,
     order.customerEmailStatus !== 'sent' && order.customerEmail ? sendWithRetry(buildCustomerEmail(order)) : null,
   ]);
+  if (!env.orderAdminEmail && order.adminEmailStatus !== 'sent') data.adminEmailStatus = 'skipped';
   if (adminResult) {
     data.adminEmailStatus = adminResult.ok ? 'sent' : 'failed';
     if (!adminResult.ok) errors.push(`admin: ${adminResult.error?.message ?? 'unknown error'}`);
