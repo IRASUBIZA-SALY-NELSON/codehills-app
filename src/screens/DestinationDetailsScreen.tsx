@@ -13,6 +13,7 @@ import { Screen } from '../components/Screen';
 import { colors, radius } from '../theme';
 import { useRootNav } from '../hooks/useRootNav';
 import { useApp } from '../hooks/AppContext';
+import { useMarkExplored } from '../hooks/useMarkExplored';
 import { useDestinations } from '../hooks/useResource';
 import type { RootStackParamList } from '../navigation/types';
 import type { Destination } from '../types';
@@ -54,6 +55,7 @@ export default function DestinationDetailsScreen() {
   const { params } = useRoute<RouteProp<RootStackParamList, 'DestinationDetails'>>();
   const { data, toggleSavedPlace } = useApp();
   const destinations = useDestinations();
+  useMarkExplored('places', destinations.data.some((x) => x.id === params.destinationId));
 
   if (destinations.loading) {
     return (

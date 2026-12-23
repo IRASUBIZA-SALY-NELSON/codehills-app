@@ -1,5 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import type { AppData } from '../types';
+import { defaultJoinProgress } from '../utils/codeHills';
 
 const KEY = 'codehills.appdata.v1';
 
@@ -14,6 +15,7 @@ export const defaultAppData: AppData = {
   orders: [],
   unlockedStories: [],
   business: null,
+  joinCodeHills: defaultJoinProgress,
 };
 
 export async function loadAppData(): Promise<AppData> {
@@ -25,6 +27,7 @@ export async function loadAppData(): Promise<AppData> {
       ...defaultAppData,
       ...parsed,
       preferences: { ...defaultAppData.preferences, ...(parsed.preferences ?? {}) },
+      joinCodeHills: { ...defaultJoinProgress, ...(parsed.joinCodeHills ?? {}) },
     };
   } catch {
     // Corrupt or unavailable storage must never block the app from starting.

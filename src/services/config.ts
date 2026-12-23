@@ -7,6 +7,7 @@
  */
 
 import { Platform } from 'react-native';
+import { COUPON_PLACEHOLDER } from '../utils/codeHills';
 
 const rawApiUrl = process.env.EXPO_PUBLIC_API_URL ?? '';
 
@@ -38,4 +39,14 @@ export const config = {
   shippingRwf: 2000,
 
   appVersionLabel: 'v1.0.0',
+
+  /**
+   * Our team's Code Hills 1002 coupon, issued by Nazli Tech School (NTS).
+   * Replace the placeholder with the exact code NTS gives us. While it is the
+   * placeholder, the Join screen says the code is coming and hides "Copy code".
+   */
+  codeHillsCoupon: COUPON_PLACEHOLDER as string,
+
+  /** Where people register for Code Hills 1002. */
+  codeHillsRegisterUrl: 'https://www.nazlitechschool.org',
 } as const;

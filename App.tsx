@@ -15,6 +15,7 @@ import { AppProvider, useApp } from './src/hooks/AppContext';
 import { ToastProvider } from './src/hooks/ToastContext';
 import RootNavigator from './src/navigation/RootNavigator';
 import { navigationRef } from './src/navigation/navigationRef';
+import { JoinUnlockedPrompt } from './src/components/JoinUnlockedPrompt';
 import { colors } from './src/theme';
 
 SplashScreen.preventAutoHideAsync().catch(() => undefined);
@@ -51,6 +52,7 @@ function Root() {
   return (
     <NavigationContainer ref={navigationRef} theme={navTheme}>
       <RootNavigator signedIn={!!data.user} />
+      <JoinUnlockedPrompt />
     </NavigationContainer>
   );
 }

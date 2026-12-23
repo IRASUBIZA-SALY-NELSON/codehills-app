@@ -15,6 +15,7 @@ import { useRootNav } from '../hooks/useRootNav';
 import { useApp } from '../hooks/AppContext';
 import { useStories } from '../hooks/useResource';
 import type { RootStackParamList } from '../navigation/types';
+import { isUnlocked } from '../utils/codeHills';
 
 const CREAM = '#F7F0E5';
 
@@ -141,6 +142,24 @@ export default function RewardScreen() {
           </View>
         </View>
 
+        {isUnlocked(data.joinCodeHills) && (
+          <Pressable
+            onPress={() => navigation.navigate('JoinCodeHills')}
+            accessibilityRole="button"
+            accessibilityLabel="Join Code Hills 1002. See your team discount code."
+            style={({ pressed }) => [styles.joinCard, pressed && { opacity: 0.85 }]}
+          >
+            <View style={styles.joinIcon}>
+              <Ionicons name="school" size={22} color={colors.chocolate} />
+            </View>
+            <View style={{ flex: 1, marginLeft: 12 }}>
+              <Text style={styles.joinTitle}>Join Code Hills 1002</Text>
+              <Text style={styles.joinSub}>Your team discount code for Nazli Tech School Rwanda</Text>
+            </View>
+            <Ionicons name="chevron-forward" size={20} color={colors.ochre} />
+          </Pressable>
+        )}
+
         <View style={{ marginTop: 18 }}>
           <OnDarkButton
             title="View order summary"
@@ -188,6 +207,19 @@ const styles = StyleSheet.create({
   progressValue: { fontFamily: 'Outfit_700Bold', fontSize: 13, color: colors.ochre },
   track: { height: 8, borderRadius: 4, backgroundColor: 'rgba(255,255,255,0.28)', marginTop: 8, overflow: 'hidden' },
   fill: { height: 8, borderRadius: 4, backgroundColor: colors.ochre },
+
+  joinCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    padding: 14,
+    borderRadius: radius.lg,
+    borderWidth: 1.5,
+    borderColor: colors.ochre,
+    backgroundColor: 'rgba(43,33,27,0.85)',
+  },
+  joinIcon: { width: 40, height: 40, borderRadius: 20, backgroundColor: colors.ochre, alignItems: 'center', justifyContent: 'center' },
+  joinTitle: { fontFamily: 'Outfit_700Bold', fontSize: 15, color: CREAM },
+  joinSub: { fontFamily: 'Outfit_400Regular', fontSize: 13, color: 'rgba(255,255,255,0.85)', marginTop: 2 },
 
   darkBtn: {
     height: 52,

@@ -1,3 +1,4 @@
+import type { JoinProgress } from '../utils/codeHills';
 import type { ImageKey } from '../data/images';
 
 export type StoryCategory = string;
@@ -246,4 +247,6 @@ export interface AppData {
   orders: Order[];
   unlockedStories: string[];
   business: BusinessProfile | null;
+  /** Which main features were used, for unlocking the Code Hills 1002 offer. Device only. */
+  joinCodeHills: JoinProgress;
 }

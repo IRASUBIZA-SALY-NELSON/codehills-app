@@ -37,6 +37,8 @@ export type RootStackParamList = {
   Help: undefined;
   About: undefined;
   LearningResource: { resourceId: string };
+  /** Nazli Tech School offer; shows a checklist until the person has tried the app. */
+  JoinCodeHills: undefined;
 };
 
 export type RootNav = NativeStackNavigationProp<RootStackParamList>;

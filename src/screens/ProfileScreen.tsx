@@ -10,6 +10,7 @@ import { colors, radius, shadow } from '../theme';
 import { useRootNav } from '../hooks/useRootNav';
 import { useApp } from '../hooks/AppContext';
 import { useToast } from '../hooks/ToastContext';
+import { FEATURES_TO_UNLOCK, exploredCount, isUnlocked } from '../utils/codeHills';
 
 type IconName = keyof typeof Ionicons.glyphMap;
 
@@ -32,6 +33,14 @@ export default function ProfileScreen() {
       label: 'My Business',
       detail: data.business ? data.business.name : undefined,
       onPress: () => navigation.navigate(data.business ? 'BusinessDashboard' : 'StartBusiness'),
+    },
+    {
+      icon: 'school-outline',
+      label: 'Join Code Hills 1002',
+      detail: isUnlocked(data.joinCodeHills)
+        ? 'Unlocked'
+        : `${Math.min(exploredCount(data.joinCodeHills), FEATURES_TO_UNLOCK)} of ${FEATURES_TO_UNLOCK}`,
+      onPress: () => navigation.navigate('JoinCodeHills'),
     },
     { icon: 'heart-outline', label: 'Saved Places', detail: String(data.savedPlaces.length), onPress: () => navigation.navigate('SavedPlaces') },
     { icon: 'language-outline', label: 'Language', detail: LANGUAGE_NAMES[data.preferences.language], onPress: () => navigation.navigate('Language') },

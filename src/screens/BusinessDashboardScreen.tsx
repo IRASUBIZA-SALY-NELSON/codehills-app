@@ -14,6 +14,7 @@ import { colors, radius, shadow } from '../theme';
 import { fetchBusinessOrders } from '../services/business';
 import { useRootNav } from '../hooks/useRootNav';
 import { useApp } from '../hooks/AppContext';
+import { useMarkExplored } from '../hooks/useMarkExplored';
 import { formatRwf } from '../utils/format';
 import { modelToText, planToText } from '../utils/businessExport';
 import { BusinessToolkit } from '../components/business/BusinessToolkit';
@@ -69,6 +70,7 @@ export default function BusinessDashboardScreen() {
   const navigation = useRootNav();
   const { params } = useRoute<RouteProp<RootStackParamList, 'BusinessDashboard'>>();
   const { data, addBusinessProduct, removeBusinessProduct } = useApp();
+  useMarkExplored('business');
 
   const materials = useMemo(
     () => (params?.materials ?? []).filter(Boolean),

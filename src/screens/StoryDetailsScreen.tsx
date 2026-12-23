@@ -11,6 +11,7 @@ import { EmptyState, LoadingState } from '../components/StateViews';
 import { colors } from '../theme';
 import { useRootNav } from '../hooks/useRootNav';
 import { useApp } from '../hooks/AppContext';
+import { useMarkExplored } from '../hooks/useMarkExplored';
 import { useStories } from '../hooks/useResource';
 import type { RootStackParamList } from '../navigation/types';
 
@@ -32,6 +33,7 @@ export default function StoryDetailsScreen() {
   const { params } = useRoute<RouteProp<RootStackParamList, 'StoryDetails'>>();
   const { data, toggleBookmark } = useApp();
   const stories = useStories();
+  useMarkExplored('stories', stories.data.some((s) => s.id === params.storyId));
 
   // Light status-bar icons over the photo, restored when leaving the screen.
   useFocusEffect(

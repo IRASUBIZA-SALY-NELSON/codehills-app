@@ -9,6 +9,7 @@ import { Chip } from '../components/Chip';
 import { colors, radius } from '../theme';
 import { useRootNav } from '../hooks/useRootNav';
 import { useToast } from '../hooks/ToastContext';
+import { useMarkExplored } from '../hooks/useMarkExplored';
 
 type IconName = React.ComponentProps<typeof Ionicons>['name'];
 
@@ -48,6 +49,7 @@ const materials: Material[] = [
 export default function StartBusinessScreen() {
   const navigation = useRootNav();
   const toast = useToast();
+  useMarkExplored('business');
   const [filter, setFilter] = useState<'All' | Group>('All');
   const [selected, setSelected] = useState<string[]>([]);
 

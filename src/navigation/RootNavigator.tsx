@@ -24,6 +24,7 @@ import SavedPlacesScreen from '../screens/SavedPlacesScreen';
 import LanguageScreen from '../screens/LanguageScreen';
 import HelpScreen from '../screens/HelpScreen';
 import AboutScreen from '../screens/AboutScreen';
+import JoinCodeHillsScreen from '../screens/JoinCodeHillsScreen';
 import { colors } from '../theme';
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
@@ -61,6 +62,7 @@ export default function RootNavigator({ signedIn }: { signedIn: boolean }) {
       <Stack.Screen name="Language" component={LanguageScreen} />
       <Stack.Screen name="Help" component={HelpScreen} />
       <Stack.Screen name="About" component={AboutScreen} />
+      <Stack.Screen name="JoinCodeHills" component={JoinCodeHillsScreen} />
     </Stack.Navigator>
   );
 }

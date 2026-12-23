@@ -10,6 +10,7 @@ import { EmptyState, LoadingState } from '../components/StateViews';
 import { colors } from '../theme';
 import { useRootNav } from '../hooks/useRootNav';
 import { useApp } from '../hooks/AppContext';
+import { useMarkExplored } from '../hooks/useMarkExplored';
 import { useProducts } from '../hooks/useResource';
 import { useToast } from '../hooks/ToastContext';
 import { formatRwf } from '../utils/format';
@@ -33,6 +34,7 @@ export default function ProductDetailsScreen() {
   const { params } = useRoute<RouteProp<RootStackParamList, 'ProductDetails'>>();
   const { data, toggleFavorite, addToCart } = useApp();
   const products = useProducts();
+  useMarkExplored('shop', products.data.some((p) => p.id === params.productId));
   const [quantity, setQuantity] = useState(1);
 
   // Light status-bar icons over the photo, restored when leaving the screen.

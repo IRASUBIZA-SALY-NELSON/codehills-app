@@ -38,6 +38,7 @@ import type {
   UserProfile,
 } from '../types';
 import { makeId } from '../utils/format';
+import { markFeature, type ExploreFeature } from '../utils/codeHills';
 
 interface AppContextValue {
   ready: boolean;
@@ -64,6 +65,10 @@ interface AppContextValue {
   addBusinessProduct: (name: string, priceRwf: number) => Promise<void>;
   removeBusinessProduct: (id: string) => Promise<void>;
   clearLocalData: () => Promise<void>;
+  /** Records that a main feature was used (counts toward the Code Hills 1002 offer). */
+  markExplored: (feature: ExploreFeature) => void;
+  /** The one-time "offer unlocked" pop-up has been shown. */
+  markJoinPromptShown: () => void;
 }
 
 const AppContext = createContext<AppContextValue | null>(null);
@@ -415,6 +420,25 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     setData(defaultAppData);
   }, []);
 
+  // ── Code Hills 1002 offer progress ──────────────────────────────────────────
+
+  const markExplored = useCallback(
+    (feature: ExploreFeature) =>
+      update((p) => {
+        const next = markFeature(p.joinCodeHills, feature);
+        return next === p.joinCodeHills ? p : { ...p, joinCodeHills: next };
+      }),
+    [update],
+  );
+
+  const markJoinPromptShown = useCallback(
+    () =>
+      update((p) =>
+        p.joinCodeHills.promptShown ? p : { ...p, joinCodeHills: { ...p.joinCodeHills, promptShown: true } },
+      ),
+    [update],
+  );
+
   // ── Derived ───────────────────────────────────────────────────────────────────
 
   const cartCount    = useMemo(() => data.cart.reduce((n, c) => n + c.quantity, 0), [data.cart]);
@@ -428,7 +452,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       addToCart, setCartQuantity, removeFromCart,
       placeOrder, setLanguage,
       saveBusiness, addBusinessProduct, removeBusinessProduct,
-      clearLocalData,
+      clearLocalData, markExplored, markJoinPromptShown,
     }),
     [
       ready, data, cartCount, cartSubtotal,
@@ -437,7 +461,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       addToCart, setCartQuantity, removeFromCart,
       placeOrder, setLanguage,
       saveBusiness, addBusinessProduct, removeBusinessProduct,
-      clearLocalData,
+      clearLocalData, markExplored, markJoinPromptShown,
     ],
   );
 
