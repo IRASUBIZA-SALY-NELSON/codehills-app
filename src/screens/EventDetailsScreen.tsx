@@ -1,5 +1,5 @@
 import React from 'react';
-import { Linking, Platform, Pressable, ScrollView, Share, StyleSheet, View } from 'react-native';
+import { Platform, Pressable, ScrollView, Share, StyleSheet, View } from 'react-native';
 import { useRoute, RouteProp } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -19,8 +19,9 @@ import { videosForEvent } from '../data/videos';
 import { VideoCard } from '../components/VideoCard';
 import type { RootStackParamList } from '../navigation/types';
 import type { EventItem } from '../types';
+import { openLink } from '../utils/links';
 
-const open = (url: string) => Linking.openURL(url).catch(() => {});
+const open = openLink;
 
 function directionsUrl(e: EventItem): string | null {
   if (e.latitude == null || e.longitude == null) return null;

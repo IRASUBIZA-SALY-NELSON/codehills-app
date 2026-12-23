@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Linking, Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { AppText } from '../AppText';
@@ -10,12 +10,13 @@ import { PriceCalculator } from './PriceCalculator';
 import { cultureTerms, financingOptions, registrationChecklist, taxFacts } from '../../data/businessToolkit';
 import { useLearningResources } from '../../hooks/useResource';
 import { useRootNav } from '../../hooks/useRootNav';
+import { openLink } from '../../utils/links';
 
 const SECTIONS = ['Price', 'Get registered', 'Taxes', 'Financing', 'Culture'] as const;
 type Section = (typeof SECTIONS)[number];
 const CHECKLIST_KEY = 'codehills.business.checklist.v1';
 
-const open = (url: string) => Linking.openURL(url).catch(() => {});
+const open = openLink;
 
 /** Pricing calculator and researched guidance for formalising a small business in Rwanda. */
 export function BusinessToolkit() {

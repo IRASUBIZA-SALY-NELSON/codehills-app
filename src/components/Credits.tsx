@@ -1,13 +1,12 @@
 import React, { useState } from 'react';
-import { Linking, Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { AppText } from './AppText';
 import { colors } from '../theme';
 import type { ImageCredit } from '../types';
+import { openLink } from '../utils/links';
 
-const open = (url?: string | null) => {
-  if (url) Linking.openURL(url).catch(() => {});
-};
+const open = openLink;
 
 const hostOf = (url: string) => {
   try {

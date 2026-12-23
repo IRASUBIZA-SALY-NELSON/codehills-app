@@ -17,6 +17,7 @@ import { useDestinations } from '../hooks/useResource';
 import type { RootStackParamList } from '../navigation/types';
 import type { Destination } from '../types';
 import { ImageCreditLine, SourcesList } from '../components/Credits';
+import { openLink } from '../utils/links';
 
 /** Opens turn-by-turn directions in the phone's maps app. */
 function openDirections(d: Destination) {
@@ -26,7 +27,7 @@ function openDirections(d: Destination) {
     Platform.OS === 'ios'
       ? `http://maps.apple.com/?daddr=${dest}&q=${label}`
       : `https://www.google.com/maps/dir/?api=1&destination=${dest}`;
-  Linking.openURL(url).catch(() => {});
+  openLink(url);
 }
 
 /** Places of remembrance get a short, respectful note. */
