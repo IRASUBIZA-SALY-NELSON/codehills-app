@@ -83,13 +83,14 @@ async function hydrateUserData(userId: string): Promise<Partial<AppData>> {
       fetchOrders(),
       fetchBusiness(),
     ]);
-    return {
-      favorites:       favorites.status === 'fulfilled'       ? favorites.value       : undefined,
-      bookmarks:       bookmarks.status === 'fulfilled'       ? bookmarks.value       : undefined,
-      unlockedStories: unlockedStories.status === 'fulfilled' ? unlockedStories.value : undefined,
-      orders:          orders.status === 'fulfilled'          ? orders.value          : undefined,
-      business:        business.status === 'fulfilled'        ? business.value        : undefined,
-    };
+    // Only fetches that succeeded overwrite local data; a failed one keeps what the device has.
+    const result: Partial<AppData> = {};
+    if (favorites.status === 'fulfilled') result.favorites = favorites.value;
+    if (bookmarks.status === 'fulfilled') result.bookmarks = bookmarks.value;
+    if (unlockedStories.status === 'fulfilled') result.unlockedStories = unlockedStories.value;
+    if (orders.status === 'fulfilled') result.orders = orders.value;
+    if (business.status === 'fulfilled') result.business = business.value;
+    return result;
   } catch {
     return {};
   }

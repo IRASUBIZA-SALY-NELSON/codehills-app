@@ -19,10 +19,9 @@ export async function syncFavorite(productId: string): Promise<{ favorited: bool
 
 export async function fetchFavoriteIds(): Promise<string[]> {
   if (config.useMockData) return [];
-  try {
-    const res = await api.get<{ ids: string[] }>('/favorites/ids');
-    return res.ids;
-  } catch { return []; }
+  // Let failures throw: the caller keeps the local list instead of replacing it with [].
+  const res = await api.get<{ ids: string[] }>('/favorites/ids');
+  return res.ids;
 }
 
 // ─── Bookmarks ───────────────────────────────────────────────────────────────
@@ -34,10 +33,9 @@ export async function syncBookmark(storyId: string): Promise<{ bookmarked: boole
 
 export async function fetchBookmarkIds(): Promise<string[]> {
   if (config.useMockData) return [];
-  try {
-    const res = await api.get<{ ids: string[] }>('/bookmarks/ids');
-    return res.ids;
-  } catch { return []; }
+  // Let failures throw: the caller keeps the local list instead of replacing it with [].
+  const res = await api.get<{ ids: string[] }>('/bookmarks/ids');
+  return res.ids;
 }
 
 // ─── Saved places ─────────────────────────────────────────────────────────────
@@ -48,8 +46,7 @@ export async function fetchBookmarkIds(): Promise<string[]> {
 
 export async function fetchUnlockedStoryIds(): Promise<string[]> {
   if (config.useMockData) return [];
-  try {
-    const res = await api.get<{ ids: string[] }>('/rewards/ids');
-    return res.ids;
-  } catch { return []; }
+  // Let failures throw: the caller keeps the local list instead of replacing it with [].
+  const res = await api.get<{ ids: string[] }>('/rewards/ids');
+  return res.ids;
 }
