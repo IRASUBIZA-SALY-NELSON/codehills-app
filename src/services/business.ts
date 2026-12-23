@@ -98,29 +98,3 @@ export async function fetchBusinessOrders(): Promise<{
   }>('/business/orders');
   return { items: res.items.map(mapBusinessOrder), stats: res.stats };
 }
-
-export async function updateBusinessOrderStatus(
-  id: string,
-  status: 'New' | 'Preparing' | 'Delivered',
-): Promise<void> {
-  if (config.useMockData) return;
-  await api.patch(`/business/orders/${id}`, { status });
-}
-
-// ─── Business plan (AI) ───────────────────────────────────────────────────────
-
-export async function fetchBusinessPlan(): Promise<string | null> {
-  if (config.useMockData) return null;
-  try {
-    const res = await api.get<{ plan: { summary: string }; cached: boolean }>('/business/plan');
-    return res.plan?.summary ?? null;
-  } catch { return null; }
-}
-
-export async function regenerateBusinessPlan(): Promise<string | null> {
-  if (config.useMockData) return null;
-  try {
-    const res = await api.post<{ plan: { summary: string }; cached: boolean }>('/business/plan/regen', {});
-    return res.plan?.summary ?? null;
-  } catch { return null; }
-}

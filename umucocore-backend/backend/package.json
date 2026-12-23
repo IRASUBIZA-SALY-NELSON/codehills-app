@@ -11,8 +11,7 @@
     "start": "node src/server.js",
     "test": "node --test 'tests/*.test.js'",
     "prisma:generate": "prisma generate",
-    "prisma:migrate": "prisma migrate dev",
-    "prisma:deploy": "prisma migrate deploy",
+    "db:push": "prisma db push",
     "seed": "node prisma/seed.js"
   },
   "prisma": {
@@ -20,7 +19,6 @@
   },
   "dependencies": {
     "@prisma/client": "^5.22.0",
-    "@supabase/supabase-js": "^2.45.0",
     "bcrypt": "^5.1.1",
     "dotenv": "^16.4.5",
     "express": "^4.21.0",
@@ -28,7 +26,6 @@
     "google-auth-library": "^9.14.0",
     "helmet": "^7.1.0",
     "jsonwebtoken": "^9.0.2",
-    "multer": "^1.4.5-lts.1",
     "nodemailer": "^6.10.1",
     "zod": "^3.23.8"
   },

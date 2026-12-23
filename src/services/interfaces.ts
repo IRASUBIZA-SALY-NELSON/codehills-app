@@ -41,9 +41,3 @@ export interface OrderService {
   createOrder(input: CreateOrderInput): Promise<Order>;
 }
 
-export class NotConfiguredError extends Error {
-  constructor(what: string) {
-    super(`${what} is not connected yet. Configure src/services/config.ts and implement the HTTP service.`);
-    this.name = 'NotConfiguredError';
-  }
-}

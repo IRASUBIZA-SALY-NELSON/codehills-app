@@ -61,7 +61,7 @@ A short map of how CodeHills is put together, for whoever works on it next.
 - **Backend:**
   - Database: `DATABASE_URL`, `DIRECT_URL`
   - Auth: `JWT_ACCESS_SECRET`, `JWT_ACCESS_EXPIRES_IN`, `REFRESH_TOKEN_TTL_DAYS`, `REFRESH_TOKEN_TTL_DAYS_REMEMBER`, `GOOGLE_CLIENT_ID`
-  - Storage: `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_BUCKET_PREFIX`, `MAX_UPLOAD_MB`
+  - Web access: `CORS_ORIGINS` (comma-separated browser origins, e.g. the hosted admin dashboard)
   - AI: `GEMINI_API_KEY`, `GEMINI_MODEL` (used by `/api/ai/*` and `POST /api/business-plans/regen`)
   - Payments (not active yet): `MTN_MOMO_API_KEY`, `AIRTEL_MONEY_API_KEY`, `CARD_PROVIDER_SECRET`, `PAYMENT_WEBHOOK_SECRET`
   - Support: `SUPPORT_EMAIL`

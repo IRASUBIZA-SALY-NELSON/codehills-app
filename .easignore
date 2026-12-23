@@ -36,3 +36,10 @@ yarn-error.*
 # Separate applications/services: never part of the mobile app archive.
 /admin-dashboard
 /umucocore-backend
+
+# Marketing, store listing and docs: not needed to build the app.
+/marketing
+/screenshots
+/store-listing
+/docs
+*.zip

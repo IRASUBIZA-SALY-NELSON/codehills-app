@@ -48,3 +48,6 @@ build-output/
 # EAS signing credentials (never commit)
 credentials.json
 credentials/
+
+# archives (folders are committed instead)
+*.zip

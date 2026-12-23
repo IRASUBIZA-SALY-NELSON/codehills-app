@@ -9,7 +9,7 @@
  */
 import { config } from './config';
 import { api } from './apiClient';
-import { mockStories, getStoryById } from '../data/stories';
+import { mockStories } from '../data/stories';
 import { mockProducts }         from '../data/products';
 import { mockDestinations }     from '../data/destinations';
 import { mockEvents, eventFallbackImage } from '../data/events';
@@ -228,55 +228,3 @@ const httpContentService: ContentService = {
 export const contentService: ContentService = config.useMockData
   ? mockContentService
   : httpContentService;
-
-// ─── Individual item fetchers (used by detail screens) ───────────────────────
-
-export async function fetchStory(id: string): Promise<Story | null> {
-  // Always check hardcoded stories first so they're available offline and
-  // before any backend call completes.
-  const local = getStoryById(id);
-  if (config.useMockData) return local ?? null;
-  if (local) return local;
-  try {
-    return mapStory(await api.get<ApiStory>(`/stories/${id}`));
-  } catch { return null; }
-}
-
-export async function fetchProduct(id: string): Promise<Product | null> {
-  if (config.useMockData) {
-    const { getProductById } = await import('../data/products');
-    return getProductById(id) ?? null;
-  }
-  try {
-    return mapProduct(await api.get<ApiProduct>(`/products/${id}`));
-  } catch { return null; }
-}
-
-export async function fetchDestination(id: string): Promise<Destination | null> {
-  if (config.useMockData) {
-    const { getDestinationById } = await import('../data/destinations');
-    return getDestinationById(id) ?? null;
-  }
-  try {
-    return mapDestination(await api.get<ApiDestination>(`/destinations/${id}`));
-  } catch { return null; }
-}
-
-export async function fetchEvent(id: string): Promise<EventItem | null> {
-  if (config.useMockData) {
-    const { getEventById } = await import('../data/events');
-    return getEventById(id) ?? null;
-  }
-  try {
-    return mapEvent(await api.get<ApiEvent>(`/events/${id}`));
-  } catch { return null; }
-}
-
-export async function fetchLearningResource(id: string): Promise<LearningResource | null> {
-  if (config.useMockData) {
-    return null;
-  }
-  try {
-    return mapLearning(await api.get<ApiLearning>(`/learning/${id}`));
-  } catch { return null; }
-}

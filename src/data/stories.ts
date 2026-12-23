@@ -179,7 +179,6 @@ export const mockStories: Story[] = [
   })),
 ];
 
-export const storyCategories: string[] = Array.from(new Set(mockStories.map((s) => s.category)));
 
 export const getStoryById = (id: string): Story | undefined =>
   mockStories.find((s) => s.id === id);

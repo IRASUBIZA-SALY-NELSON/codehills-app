@@ -24,18 +24,6 @@ export function formatDate(value: string): string {
   });
 }
 
-export function formatDateTime(value: string): string {
-  const date = toDate(value);
-  if (!date) return value || '';
-  return date.toLocaleString('en-GB', {
-    day: '2-digit',
-    month: 'short',
-    year: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-  });
-}
-
 export function titleCase(value: string): string {
   if (!value) return '';
   return value

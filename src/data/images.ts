@@ -24,7 +24,7 @@ export const images = {
   heroLanding:    require('../../assets/images/hero_landing.jpg'),     // Landing slideshow slide 1
   slide2:         require('../../assets/images/slide2.png'),           // Landing slideshow slide 2
   slide3:         require('../../assets/images/slide3.png'),           // Landing slideshow slide 3
-  heroOnboarding: require('../../assets/images/hero_onboarding.jpg'),  // Onboarding hero background
+  heroOnboarding: require('../../assets/images/hero_landing.jpg'),     // Onboarding hero background (same photo as landing)
   hills:          require('../../assets/images/hills.jpg'),             // Signup screen photo; default fallback
 
   // ─── Stories — one entry per story ──────────────────────────────────────────

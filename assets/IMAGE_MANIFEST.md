@@ -13,7 +13,7 @@ needed — the app references these files by name.
 | `assets/android-icon-foreground.png` | Android adaptive icon foreground | Logo silhouette on transparent, 432×432 px |
 | `assets/android-icon-background.png` | Android adaptive icon background | Solid color or texture, 432×432 px (current bg: #4A2E1C) |
 | `assets/android-icon-monochrome.png` | Android adaptive icon monochrome (themed) | White silhouette on transparent, 432×432 px |
-| `assets/favicon.png` | Web favicon (referenced in app.json, **MISSING** — only favicon.svg exists) | 48×48 or 192×192 px logo |
+| `assets/favicon.png` | Web favicon (referenced in app.json; 192×192, rendered from favicon.svg) | 48×48 or 192×192 px logo |
 
 ## 2. Screen backgrounds (in `assets/images/`)
 
@@ -128,7 +128,7 @@ heavy for story cards). To update or add remote images, edit that JSON file.
 - [ ] `android-icon-foreground.png`
 - [ ] `android-icon-background.png`
 - [ ] `android-icon-monochrome.png`
-- [ ] `favicon.png` (create this — only `.svg` exists)
+- [x] `favicon.png` (rendered from favicon.svg)
 - [ ] `favicon.svg` (logo)
 
 ### In `assets/images/`

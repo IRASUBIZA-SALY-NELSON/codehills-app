@@ -10,4 +10,3 @@ export const RWANDA_DISTRICTS: { province: string; districts: string[] }[] = [
   { province: 'Western Province', districts: ['Karongi', 'Ngororero', 'Nyabihu', 'Nyamasheke', 'Rubavu', 'Rusizi', 'Rutsiro'] },
 ];
 
-export const ALL_DISTRICTS = RWANDA_DISTRICTS.flatMap((p) => p.districts);

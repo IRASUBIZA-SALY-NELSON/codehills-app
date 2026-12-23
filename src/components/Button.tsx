@@ -70,8 +70,6 @@ export function Button({
   );
 }
 
-export const PrimaryButton = (p: Omit<Props, 'variant'>) => <Button {...p} variant="primary" />;
-export const SecondaryButton = (p: Omit<Props, 'variant'>) => <Button {...p} variant="secondary" />;
 
 const styles = StyleSheet.create({
   base: {
