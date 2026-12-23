@@ -194,7 +194,7 @@ export default function SignupScreen() {
     setBusy(true);
     try {
       await authService.signUp(fullName, contact, password);
-      navigation.replace('Login');
+      navigation.replace('Login', { createdContact: contact.trim() });
     } catch (e: unknown) {
       const msg = e instanceof Error ? e.message : 'Please try again.';
       Alert.alert('Sign up failed', msg);

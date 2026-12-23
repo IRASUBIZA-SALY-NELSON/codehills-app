@@ -17,12 +17,15 @@ import { Image } from 'expo-image';
 import { Ionicons } from '@expo/vector-icons';
 import Svg, { Defs, Path, Pattern, Rect } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useRoute } from '@react-navigation/native';
+import type { RouteProp } from '@react-navigation/native';
 import { AppText } from '../components/AppText';
 import { Button } from '../components/Button';
 import { Logo } from '../components/Logo';
 import { colors } from '../theme';
 import { useRootNav } from '../hooks/useRootNav';
 import { useApp } from '../hooks/AppContext';
+import type { RootStackParamList } from '../navigation/types';
 import { hasErrors, validateContact, validatePassword } from '../utils/validation';
 import { useGoogleSignIn } from '../services/googleAuth';
 import { images } from '../data/images';
@@ -30,7 +33,7 @@ import { images } from '../data/images';
 /**
  * ASSETS:
  *  - login_bg.jpg   sunrise over the hills photo (the full-bleed picture behind the top)
- *  - logo.png       used by <Logo /> (shared with other screens)
+ *  - favicon.svg    used by <Logo /> (shared with other screens)
  *
  * The Google "G", the wavy sheet edges and the imigongo strips are all inline SVG.
  */
@@ -172,7 +175,8 @@ export default function LoginScreen() {
   const insets = useSafeAreaInsets();
   const { height: screenH } = useWindowDimensions();
   const { signIn, signInWithGoogle, data } = useApp();
-  const [contact, setContact] = useState(data.rememberedContact);
+  const createdContact = useRoute<RouteProp<RootStackParamList, 'Login'>>().params?.createdContact;
+  const [contact, setContact] = useState(createdContact ?? data.rememberedContact);
   const [password, setPassword] = useState('');
   const [remember, setRemember] = useState(true);
   const [errors, setErrors] = useState<{ contact?: string; password?: string }>({});
@@ -255,6 +259,14 @@ export default function LoginScreen() {
             </View>
 
             <View style={styles.body}>
+              {createdContact ? (
+                <View style={styles.notice} accessibilityRole="alert">
+                  <Ionicons name="checkmark-circle" size={20} color={colors.olive} />
+                  <AppText variant="small" style={styles.noticeText}>
+                    Your account is ready. Sign in with your new password.
+                  </AppText>
+                </View>
+              ) : null}
               <Field
                 icon="person-outline"
                 placeholder="Email or phone number"
@@ -363,6 +375,18 @@ export default function LoginScreen() {
 }
 
 const styles = StyleSheet.create({
+  notice: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    padding: 12,
+    marginBottom: 14,
+    borderRadius: 14,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.white,
+  },
+  noticeText: { flex: 1, color: colors.chocolate },
   root: { flex: 1, backgroundColor: colors.cream },
   photo: { position: 'absolute', top: 0, left: 0, right: 0 },
   brand: { position: 'absolute', left: 0, right: 0, alignItems: 'center' },

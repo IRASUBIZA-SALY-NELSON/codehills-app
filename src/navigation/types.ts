@@ -13,7 +13,8 @@ export type TabParamList = {
 
 export type RootStackParamList = {
   Landing: undefined;
-  Login: undefined;
+  /** `createdContact` is set right after sign-up so the form can be prefilled. */
+  Login: { createdContact?: string } | undefined;
   Signup: undefined;
   Onboarding: undefined;
   Main: NavigatorScreenParams<TabParamList> | undefined;
